@@ -1,5 +1,6 @@
 import { TILE_SIZE } from './terrain'
 import { collisionDistance } from './collision'
+import { getBuildingCollisionRadius } from './buildingCollision'
 import { getPath } from './pathfinding'
 
 export const findTarget = (state, targetType, targetId) => {
@@ -9,7 +10,9 @@ export const findTarget = (state, targetType, targetId) => {
 }
 
 export const getAttackRange = (targetType, target) => {
-  return targetType === 'building' ? 55 + target.size * TILE_SIZE * 0.6 : 65
+  return targetType === 'building'
+    ? getBuildingCollisionRadius(target) + TILE_SIZE / 2
+    : 65
 }
 
 export const getAttackPath = (state, unit, target, targetType) => {
