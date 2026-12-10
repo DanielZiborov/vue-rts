@@ -6,6 +6,8 @@
     v-bind="entityAttributes"
     @click.stop="$emit('select')"
   >
+    <BuildingArt v-if="isEconomyVisual" :kind="kind" />
+    <template v-else>
     <div class="building-wall building-wall--left"></div>
     <div class="building-wall building-wall--right"></div>
     <div class="building-door"></div>
@@ -15,12 +17,15 @@
     </div>
     <BuildingHealthBar :health="health" :max-health="maxHealth" />
     <div v-if="selected" class="building-selection" />
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useStore } from 'vuex'
 import BuildingHealthBar from './BuildingHealthBar.vue'
+import BuildingArt from './BuildingArt.vue'
 import {
   getEntityAttributes,
   getGroupStyle,
@@ -44,6 +49,19 @@ defineEmits<{
   select: []
 }>()
 
+const store = useStore()
+const ECONOMY_KINDS = ['forest', 'stone', 'ore', 'gold', 'storage', 'market']
+
+const currentBuilding = computed(() => {
+  const game = (store.state as any).game
+  return (game?.buildings || []).find(
+    (item: { id: number }) => item.id === props.buildingId,
+  ) || null
+})
+const kind = computed(() => currentBuilding.value?.type || 'barracks')
+
+const isEconomyVisual = computed(() => ECONOMY_KINDS.includes(kind.value))
+
 const buildingStyle = computed(() => ({
   left: `${props.x}px`,
   top: `${props.y}px`,
@@ -52,10 +70,19 @@ const buildingStyle = computed(() => ({
 
 const groupStyle = computed(() => getGroupStyle(props.groupId))
 
+const buildingTitle = computed(() => {
+  const base = `${props.name} · группа ${props.groupId}`
+  if (kind.value === 'market') return base
+  if (currentBuilding.value?.isResourceNode) {
+    return `${base} · запас ${Math.floor(currentBuilding.value.supply ?? 0)}`
+  }
+  return `${base} · HP ${Math.ceil(props.health)}`
+})
+
 const entityAttributes = computed(() => getEntityAttributes(
   'building',
   props.buildingId,
-  `${props.name} · группа ${props.groupId} · HP ${Math.ceil(props.health)}`,
+  buildingTitle.value,
 ))
 </script>
 
@@ -65,11 +92,17 @@ const entityAttributes = computed(() => getEntityAttributes(
   width: 280px;
   height: 250px;
   transform-origin: center;
-  pointer-events: auto;
+  pointer-events: none;
   cursor: pointer;
   z-index: 4;
 }
 
+.building-wall,
+.building-door,
+.roof-left,
+.roof-right {
+  pointer-events: auto;
+}
 .building-selection {
   position: absolute;
   left: 50%;

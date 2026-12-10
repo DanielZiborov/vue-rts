@@ -19,22 +19,25 @@ export function createInitialState(scenario = 'skirmish') {
     nextBuildingId: 1,
   }
 
-  if (scenario === 'crossfire') {
-    state.buildings.push(createBuilding(state.nextBuildingId++, 1, 'barracks', -8, 0))
-    state.buildings.push(createBuilding(state.nextBuildingId++, 2, 'barracks', 8, 0))
-    state.units.push(createUnit(state.nextUnitId++, 1, -8 * TILE_SIZE, -5 * TILE_SIZE))
-    state.units.push(createUnit(state.nextUnitId++, 1, -7 * TILE_SIZE, -5 * TILE_SIZE))
-    state.units.push(createUnit(state.nextUnitId++, 2, 8 * TILE_SIZE, 5 * TILE_SIZE))
-    state.units.push(createUnit(state.nextUnitId++, 2, 7 * TILE_SIZE, 5 * TILE_SIZE))
-    return state
-  }
+  const battleRows = [-3, 0, 3]
 
-  state.buildings.push(createBuilding(state.nextBuildingId++, 1, 'barracks', -6, 0))
-  state.buildings.push(createBuilding(state.nextBuildingId++, 2, 'barracks', 12, 8))
-  state.units.push(createUnit(state.nextUnitId++, 1, -8 * TILE_SIZE, 2 * TILE_SIZE))
-  state.units.push(createUnit(state.nextUnitId++, 1, 8 * TILE_SIZE, -6 * TILE_SIZE))
-  state.units.push(createUnit(state.nextUnitId++, 1, 0, 8 * TILE_SIZE))
-  state.units.push(createUnit(state.nextUnitId++, 2, 12 * TILE_SIZE, 3 * TILE_SIZE))
+  state.buildings.push(createBuilding(state.nextBuildingId++, 1, 'barracks', -12, 1))
+  state.buildings.push(createBuilding(state.nextBuildingId++, 2, 'barracks', 11, -2))
+
+  battleRows.forEach((row) => {
+    state.units.push(createUnit(
+      state.nextUnitId++,
+      1,
+      -6 * TILE_SIZE,
+      row * TILE_SIZE,
+    ))
+    state.units.push(createUnit(
+      state.nextUnitId++,
+      2,
+      6 * TILE_SIZE,
+      row * TILE_SIZE,
+    ))
+  })
 
   return state
 }

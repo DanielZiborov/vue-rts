@@ -18,6 +18,7 @@
       <ControlsSelectedUnits />
       <ControlsSelfDestruct />
 
+      <ResourcePanel />
       <span v-if="!selectedUnitIds.length && !selectedBuilding">ничего</span>
 
       <div class="controls-help">
@@ -38,6 +39,8 @@ import ControlsHeader from './ControlsHeader.vue'
 import ControlsSelectedBuilding from './ControlsSelectedBuilding.vue'
 import ControlsSelectedUnits from './ControlsSelectedUnits.vue'
 import ControlsSelfDestruct from './ControlsSelfDestruct.vue'
+import ResourcePanel from './ResourcePanel.vue'
+import { useEconomy } from '@/composables/useEconomy'
 
 const store = useStore()
 const isExpanded = ref(window.innerWidth > 700)
@@ -46,6 +49,8 @@ const isPaused = computed(() => store.state.game.isPaused as boolean)
 const scenario = computed(() => store.state.game.scenario as string)
 const selectedUnitIds = computed(() => store.state.game.selectedUnitIds as number[])
 const selectedBuilding = computed(() => store.getters['game/selectedBuilding'])
+
+useEconomy(store)
 
 function togglePause() {
   store.commit('events/enqueue', { type: 'pause' })
@@ -95,6 +100,9 @@ function changeScenario(name: string) {
   }
 }
 
+:deep(.controls-row:has(#scenario)) {
+  display: none;
+}
 .game-controls button,
 .game-controls select,
 :deep(.game-controls button),
