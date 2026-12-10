@@ -1,6 +1,11 @@
 import { TILE_SIZE } from './terrain'
 import { isCellBlocked } from './occupancy'
-import { positionIntersectsBuilding } from './buildingCollision'
+import {
+  getBuildingScreenRect,
+  getUnitScreenRect,
+  positionIntersectsBuilding,
+  screenRectsOverlap,
+} from './buildingCollision'
 import { createUnit } from './units'
 
 export const SPAWN_BUILDING_CLEARANCE = 24
@@ -29,6 +34,13 @@ export function findSpawnPosition(state, building) {
           continue
         }
 
+        const unitRect = getUnitScreenRect(position)
+
+        if (state.buildings.some(item =>
+          screenRectsOverlap(unitRect, getBuildingScreenRect(item)),
+        )) {
+          continue
+        }
         candidates.push({
           col,
           row,
@@ -55,7 +67,8 @@ export function handleSpawn(state, event) {
   const building = state.buildings.find(item =>
     item.id === event.buildingId &&
     item.id === state.selectedBuildingId &&
-    item.groupId === state.activeGroup,
+    item.groupId === state.activeGroup &&
+    item.type === 'barracks',
   )
   if (!building) return
 

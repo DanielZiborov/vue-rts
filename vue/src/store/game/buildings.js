@@ -5,6 +5,12 @@ import { positionIntersectsBuilding } from './buildingCollision'
 export const BUILDING_TYPES = {
   barracks: { name: 'Казарма', size: 2 },
   outpost: { name: 'Пост', size: 3 },
+  forest: { name: 'Лес', size: 2 },
+  stone: { name: 'Каменная жила', size: 2 },
+  ore: { name: 'Рудная жила', size: 2 },
+  gold: { name: 'Золотая жила', size: 2 },
+  storage: { name: 'Склад', size: 2 },
+  market: { name: 'Рынок', size: 3 },
 }
 
 export function createBuilding(id, groupId, type, gridX, gridY) {

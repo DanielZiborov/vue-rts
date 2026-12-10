@@ -27,11 +27,7 @@
       :x="worldToScreenX(building.x, building.y)"
       :y="worldToScreenY(building.x, building.y)"
       :style="{
-        zIndex: Math.round(
-          worldToScreenY(building.x, building.y) +
-          (building.size * tileSize) / 4 +
-          12,
-        ),
+        zIndex: Math.round(worldToScreenY(building.x, building.y) + 12),
       }"
       @select="$emit('selectBuilding', building.id)"
     />

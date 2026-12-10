@@ -15,7 +15,7 @@ export function setSelection(
 
   if (buildingId !== null) {
     const building = state.buildings.find(item => item.id === buildingId)
-    if (building) state.activeGroup = building.groupId
+    if (building && building.groupId > 0) state.activeGroup = building.groupId
   }
 
   const selectedUnit = findUnit(state, state.selectedUnitIds[0])
