@@ -1,5 +1,12 @@
 import { TILE_SIZE } from './terrain'
 import { BUILDING_TYPES, canBuildAt, createBuilding } from './buildings'
+import {
+  BUILD_COSTS,
+  ensureStorage,
+  formatCost,
+  formatMissingResources,
+  spendResources,
+} from './resources'
 
 export function handleBuildMode(state, event) {
   state.buildMode = event.buildingType
@@ -13,16 +20,34 @@ export function handleBuild(state, event) {
   const gridX = Math.round(event.position.x / TILE_SIZE - offset)
   const gridY = Math.round(event.position.y / TILE_SIZE - offset)
 
-  if (!canBuildAt(state, event.buildingType, gridX, gridY)) return
+  if (!canBuildAt(state, event.buildingType, gridX, gridY)) {
+    if (state.economy) state.economy.lastMessage = 'Здесь нельзя построить здание'
+    return
+  }
 
-  state.buildings.push(createBuilding(
+  const cost = BUILD_COSTS[event.buildingType]
+  if (cost && !spendResources(state, cost)) {
+    if (state.economy) {
+      state.economy.lastMessage = `Не хватает: ${formatMissingResources(state, cost)}`
+    }
+    return
+  }
+
+  const building = createBuilding(
     state.nextBuildingId++,
     event.groupId,
     event.buildingType,
     gridX,
     gridY,
-  ))
+  )
+  if (building.type === 'storage') ensureStorage(building)
+  state.buildings.push(building)
   state.buildMode = null
+  if (state.economy) {
+    state.economy.lastMessage = cost
+      ? `Построено: ${definition.name}. Списано: ${formatCost(cost)}`
+      : `Построено: ${definition.name}`
+  }
 }
 
 export function handleSelfDestruct(state, event) {

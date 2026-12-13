@@ -6,6 +6,12 @@ import {
   positionIntersectsBuilding,
   screenRectsOverlap,
 } from './buildingCollision'
+import {
+  SPAWN_COST,
+  formatCost,
+  formatMissingResources,
+  spendResources,
+} from './resources'
 import { createUnit } from './units'
 
 export const SPAWN_BUILDING_CLEARANCE = 24
@@ -66,14 +72,23 @@ export function findSpawnPosition(state, building) {
 export function handleSpawn(state, event) {
   const building = state.buildings.find(item =>
     item.id === event.buildingId &&
-    item.id === state.selectedBuildingId &&
     item.groupId === state.activeGroup &&
     item.type === 'barracks',
   )
   if (!building) return
 
   const position = findSpawnPosition(state, building)
-  if (!position) return
+  if (!position) {
+    if (state.economy) state.economy.lastMessage = 'Нет свободного места для персонажа'
+    return
+  }
+
+  if (!spendResources(state, SPAWN_COST)) {
+    if (state.economy) {
+      state.economy.lastMessage = `Не хватает: ${formatMissingResources(state, SPAWN_COST)}`
+    }
+    return
+  }
 
   state.units.push(createUnit(
     state.nextUnitId++,
@@ -81,4 +96,7 @@ export function handleSpawn(state, event) {
     position.x,
     position.y,
   ))
+  if (state.economy) {
+    state.economy.lastMessage = `Создан персонаж. Списано: ${formatCost(SPAWN_COST)}`
+  }
 }

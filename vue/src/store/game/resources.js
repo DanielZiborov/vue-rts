@@ -69,7 +69,7 @@ export function storageInfo(building) {
 export const BUILD_COSTS = {
   barracks: { wood: 30, stone: 20 },
   outpost: { wood: 60, stone: 40 },
-  storage: { wood: 20 },
+  storage: { wood: 20, gold: 10 },
   market: { wood: 40, gold: 30 },
 }
 
@@ -106,6 +106,36 @@ export function spendResources(state, cost) {
     state.resources[type] = (state.resources[type] || 0) - amount
   })
   return true
+}
+
+export function costItems(cost) {
+  return Object.entries(cost || {})
+    .filter(([, amount]) => amount > 0)
+    .map(([type, amount]) => ({
+      key: type,
+      amount: Math.ceil(amount),
+      name: RESOURCE_TYPES[type]?.name || type,
+      icon: RESOURCE_TYPES[type]?.icon || '',
+    }))
+}
+
+export function formatCost(cost) {
+  return costItems(cost)
+    .map(item => `${item.icon}${item.amount}`)
+    .join(' ')
+}
+
+export function missingResources(state, cost) {
+  ensureEconomyState(state)
+  return Object.entries(cost || {}).reduce((missing, [type, amount]) => {
+    const available = state.resources[type] || 0
+    if (available < amount) missing[type] = Math.ceil(amount - available)
+    return missing
+  }, {})
+}
+
+export function formatMissingResources(state, cost) {
+  return formatCost(missingResources(state, cost))
 }
 
 export function addResources(state, type, amount) {

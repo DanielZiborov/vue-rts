@@ -18,6 +18,7 @@
       <ControlsSelectedUnits />
       <ControlsSelfDestruct />
 
+      <UnitPanel />
       <ResourcePanel />
       <WorkerPanel />
 
@@ -36,8 +37,9 @@ import ControlsSelectedBuilding from './ControlsSelectedBuilding.vue'
 import ControlsSelectedUnits from './ControlsSelectedUnits.vue'
 import ControlsSelfDestruct from './ControlsSelfDestruct.vue'
 import ResourcePanel from './ResourcePanel.vue'
-import { useEconomy } from '@/composables/useEconomy'
 import WorkerPanel from './WorkerPanel.vue'
+import UnitPanel from './UnitPanel.vue'
+import { useEconomy } from '@/composables/useEconomy'
 import { useGathering } from '@/composables/useGathering'
 
 const store = useStore()
