@@ -19,13 +19,9 @@
       <ControlsSelfDestruct />
 
       <ResourcePanel />
-      <span v-if="!selectedUnitIds.length && !selectedBuilding">ничего</span>
+      <WorkerPanel />
 
-      <div class="controls-help">
-        ЛКМ — выбрать · Shift+ЛКМ — добавить · рамка — выделить · Shift+клик — очередь команд<br>
-        ПКМ — двигаться / атаковать · Ctrl+1–3 — назначить группу · 1–3 — выбрать группу<br>
-        WASD / стрелки — камера
-      </div>
+      <span v-if="!selectedUnitIds.length && !selectedBuilding">ничего</span>
     </template>
   </aside>
 </template>
@@ -41,6 +37,8 @@ import ControlsSelectedUnits from './ControlsSelectedUnits.vue'
 import ControlsSelfDestruct from './ControlsSelfDestruct.vue'
 import ResourcePanel from './ResourcePanel.vue'
 import { useEconomy } from '@/composables/useEconomy'
+import WorkerPanel from './WorkerPanel.vue'
+import { useGathering } from '@/composables/useGathering'
 
 const store = useStore()
 const isExpanded = ref(window.innerWidth > 700)
@@ -51,6 +49,7 @@ const selectedUnitIds = computed(() => store.state.game.selectedUnitIds as numbe
 const selectedBuilding = computed(() => store.getters['game/selectedBuilding'])
 
 useEconomy(store)
+useGathering(store)
 
 function togglePause() {
   store.commit('events/enqueue', { type: 'pause' })

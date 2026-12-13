@@ -20,11 +20,14 @@ export const useCommands = (context: CommandContext) => {
       : null
 
     if (entityElement && context.selectedUnitIds.value.length > 0) {
+      const entityType = entityElement.dataset.entityType
+      const targetId = Number(entityElement.dataset.entityId)
       context.enqueue({
-        type: 'attack',
+        type: entityType === 'building' ? 'buildingCommand' : 'attack',
         unitIds: context.selectedUnitIds.value,
-        targetType: entityElement.dataset.entityType,
-        targetId: Number(entityElement.dataset.entityId),
+        targetType: entityType,
+        targetId,
+        buildingId: entityType === 'building' ? targetId : undefined,
         append: event.shiftKey,
       })
     } else if (context.selectedUnitIds.value.length > 0) {
