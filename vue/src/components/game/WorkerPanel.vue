@@ -94,8 +94,8 @@ function setMessage(text) {
 function hireWorker() {
   const state = store.state.game
   ensureEconomyState(state)
-  if (!spendResources(state, workerCost)) {
-    setMessage('Недостаточно золота для найма рабочего')
+  if (!spendResources(state, workerCost, state.activeGroup)) {
+    setMessage(`Группа ${state.activeGroup}: недостаточно золота для найма рабочего`)
     return
   }
 
@@ -108,7 +108,7 @@ function hireWorker() {
   const x = storage ? storage.x + 60 : 0
   const y = storage ? storage.y + 50 : 0
   createWorker(state, state.activeGroup, x, y)
-  setMessage('Нанят рабочий — укажите объект добычи правой кнопкой')
+  setMessage(`Группа ${state.activeGroup}: нанят рабочий — укажите объект добычи правой кнопкой`)
 }
 
 function convertSelected() {
@@ -118,8 +118,8 @@ function convertSelected() {
   let converted = 0
 
   for (const unit of candidates) {
-    if (!spendResources(state, convertCost)) {
-      setMessage(`Недостаточно золота: ${convertCost.gold} за рабочего`)
+    if (!spendResources(state, convertCost, state.activeGroup)) {
+      setMessage(`Группа ${state.activeGroup}: недостаточно золота — ${convertCost.gold} за рабочего`)
       break
     }
 
@@ -135,7 +135,7 @@ function convertSelected() {
   }
 
   if (converted > 0) {
-    setMessage(`Рабочих из выбранных: ${converted}`)
+    setMessage(`Группа ${state.activeGroup}: рабочих из выбранных — ${converted}`)
   }
 }
 

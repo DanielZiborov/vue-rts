@@ -26,9 +26,11 @@ export function handleBuild(state, event) {
   }
 
   const cost = BUILD_COSTS[event.buildingType]
-  if (cost && !spendResources(state, cost)) {
+  if (cost && !spendResources(state, cost, event.groupId)) {
     if (state.economy) {
-      state.economy.lastMessage = `Не хватает: ${formatMissingResources(state, cost)}`
+      state.economy.lastMessage =
+        `Группа ${event.groupId}: не хватает ` +
+        formatMissingResources(state, cost, event.groupId)
     }
     return
   }
@@ -45,8 +47,8 @@ export function handleBuild(state, event) {
   state.buildMode = null
   if (state.economy) {
     state.economy.lastMessage = cost
-      ? `Построено: ${definition.name}. Списано: ${formatCost(cost)}`
-      : `Построено: ${definition.name}`
+      ? `Построено: ${definition.name} (группа ${event.groupId}). Списано: ${formatCost(cost)}`
+      : `Построено: ${definition.name} (группа ${event.groupId})`
   }
 }
 

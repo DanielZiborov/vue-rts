@@ -83,9 +83,11 @@ export function handleSpawn(state, event) {
     return
   }
 
-  if (!spendResources(state, SPAWN_COST)) {
+  if (!spendResources(state, SPAWN_COST, building.groupId)) {
     if (state.economy) {
-      state.economy.lastMessage = `Не хватает: ${formatMissingResources(state, SPAWN_COST)}`
+      state.economy.lastMessage =
+        `Группа ${building.groupId}: не хватает ` +
+        formatMissingResources(state, SPAWN_COST, building.groupId)
     }
     return
   }
@@ -97,6 +99,7 @@ export function handleSpawn(state, event) {
     position.y,
   ))
   if (state.economy) {
-    state.economy.lastMessage = `Создан персонаж. Списано: ${formatCost(SPAWN_COST)}`
+    state.economy.lastMessage =
+      `Создан персонаж группы ${building.groupId}. Списано: ${formatCost(SPAWN_COST)}`
   }
 }

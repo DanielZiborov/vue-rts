@@ -32,6 +32,14 @@
 
     <GameControls />
 
+    <MarketPanel
+      v-if="marketPopup && !result"
+      :x="marketPopup.x"
+      :y="marketPopup.y"
+      :group-id="marketPopup.groupId"
+      @close="marketPopup = null"
+    />
+
     <GameResult
       v-if="result"
       :result="result"
@@ -47,6 +55,7 @@ import { useStore } from 'vuex'
 import GameControls from './GameControls.vue'
 import GameMap from './GameMap.vue'
 import GameResult from './GameResult.vue'
+import MarketPanel from './MarketPanel.vue'
 import GameSelectionBox from './GameSelectionBox.vue'
 import { useGameState } from './useGameState'
 import { useGameLoop } from './useGameLoop'
@@ -61,6 +70,7 @@ interface Position {
 
 const TILE_SIZE = 50
 const gameField = ref<HTMLElement | null>(null)
+const marketPopup = ref<{ x: number, y: number, groupId: number } | null>(null)
 const store = useStore()
 const viewport = reactive({
   width: window.innerWidth,
@@ -131,14 +141,37 @@ const buildMode = useBuildMode({
   enqueue,
 })
 
+function handleBuildingContextMenu(buildingId: number, event: MouseEvent) {
+  const building = buildings.value.find(
+    (item: { id: number, type: string, groupId: number }) =>
+      item.id === buildingId,
+  )
+  if (
+    !building ||
+    building.type !== 'market' ||
+    building.groupId !== store.state.game.activeGroup
+  ) {
+    return false
+  }
+
+  marketPopup.value = {
+    x: event.clientX,
+    y: event.clientY,
+    groupId: building.groupId,
+  }
+  return true
+}
+
 const commands = useCommands({
   selectedUnitIds,
   localPosition,
   screenToWorld,
   enqueue,
+  onBuildingContextMenu: handleBuildingContextMenu,
 })
 
 function handleMouseDown(event: MouseEvent) {
+  marketPopup.value = null
   if (buildMode.tryBuild(event)) return
   selection.handleMouseDown(event)
 }

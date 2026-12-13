@@ -1,5 +1,9 @@
 import { computed, watch } from 'vue'
-import { ensureEconomyState, seedEconomy } from '@/store/game/resources'
+import {
+  ensureEconomyState,
+  getGroupResources,
+  seedEconomy,
+} from '@/store/game/resources'
 
 let loopStarted = false
 
@@ -34,7 +38,10 @@ export function useEconomy(store) {
   )
 
   const resources = computed(() => {
-    const pile = store.state.game.resources || {}
+    const pile = getGroupResources(
+      store.state.game,
+      store.state.game.activeGroup,
+    )
     const result = {}
     Object.keys(pile).forEach((type) => {
       result[type] = Math.floor(pile[type] || 0)

@@ -68,11 +68,11 @@ function resourceName(type) {
 }
 
 function storagePool(state, unit) {
-  const storages = (state.buildings || []).filter(
-    building => building.type === 'storage',
+  return (state.buildings || []).filter(
+    building =>
+      building.type === 'storage' &&
+      building.groupId === unit.groupId,
   )
-  const own = storages.filter(building => building.groupId === unit.groupId)
-  return own.length ? own : storages
 }
 
 function storageCandidates(state, unit, types) {
@@ -209,7 +209,7 @@ function deposit(state, unit, storage) {
     )
     if (amount <= EPSILON) return
 
-    addResources(state, type, amount)
+    addResources(state, type, amount, storage.groupId ?? unit.groupId)
     storage.stored[type] = (storage.stored[type] || 0) + amount
     unit.cargo[type] -= amount
     delivered += amount
@@ -219,7 +219,7 @@ function deposit(state, unit, storage) {
 
   if (delivered > 0) {
     state.economy.lastMessage =
-      `Рабочий доставил ${Math.round(delivered)} ед. на склад`
+      `Рабочий группы ${unit.groupId} доставил ${Math.round(delivered)} ед. на склад`
   }
 
   const remaining = cargoTypes(unit)
@@ -257,7 +257,7 @@ function deposit(state, unit, storage) {
 
   unit.workerState = 'idle'
   state.economy.lastMessage =
-    `Склад заполнен: ${remaining.map(resourceName).join(', ')}`
+    `Группа ${unit.groupId}: склад заполнен — ${remaining.map(resourceName).join(', ')}`
 }
 
 function updateWorker(state, unit, deltaTime) {
@@ -274,7 +274,8 @@ function updateWorker(state, unit, deltaTime) {
     if (!storage) {
       unit.workerState = 'idle'
       state.economy.lastMessage =
-        `Склад заполнен: ${cargoTypes(unit).map(resourceName).join(', ')}`
+        `Группа ${unit.groupId}: склад заполнен — ` +
+        cargoTypes(unit).map(resourceName).join(', ')
       return
     }
 

@@ -1,6 +1,6 @@
 <template>
   <div class="controls-section economy-panel">
-    <strong>Ресурсы</strong>
+    <strong>Ресурсы · группа {{ activeGroup }}</strong>
     <div class="resource-chips">
       <span v-for="type in typeList" :key="type" class="resource-chip">
         <span class="resource-icon">{{ resourceTypes[type].icon }}</span>
@@ -8,7 +8,7 @@
       </span>
     </div>
     <small>
-      Объектов с запасом: {{ resourceNodes.length }} · складов: {{ storages.length }}
+      Объектов с запасом: {{ resourceNodes.length }} · складов группы {{ activeGroup }}: {{ storages.length }}
     </small>
     <small v-if="message">{{ message }}</small>
   </div>
@@ -17,14 +17,19 @@
 <script setup>
 import { computed } from 'vue'
 import { useStore } from 'vuex'
-import { RESOURCE_TYPES } from '@/store/game/resources'
+import {
+  RESOURCE_TYPES,
+  getGroupResources,
+} from '@/store/game/resources'
 
 const store = useStore()
 const resourceTypes = RESOURCE_TYPES
 const typeList = Object.keys(RESOURCE_TYPES)
 
+const activeGroup = computed(() => store.state.game.activeGroup || 1)
+
 const resources = computed(() => {
-  const pile = store.state.game.resources || {}
+  const pile = getGroupResources(store.state.game, activeGroup.value)
   const result = {}
   typeList.forEach((type) => {
     result[type] = Math.floor(pile[type] || 0)
@@ -37,7 +42,11 @@ const resourceNodes = computed(() =>
 )
 
 const storages = computed(() =>
-  (store.state.game.buildings || []).filter(building => building.type === 'storage'),
+  (store.state.game.buildings || []).filter(
+    building =>
+      building.type === 'storage' &&
+      building.groupId === activeGroup.value,
+  ),
 )
 
 const message = computed(() => store.state.game.economy?.lastMessage || '')

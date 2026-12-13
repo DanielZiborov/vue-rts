@@ -80,8 +80,33 @@ export function createStockpile(overrides = {}) {
   return { ...BASE_RESOURCES, ...overrides }
 }
 
+function resourceGroupId(state, groupId) {
+  const id = Number(groupId ?? state.activeGroup ?? 1)
+  return Number.isFinite(id) && id > 0 ? id : 1
+}
+
+export function ensureGroupResources(state, groupId) {
+  ensureEconomyState(state)
+  const id = resourceGroupId(state, groupId)
+  if (!state.groupResources[id]) state.groupResources[id] = createStockpile()
+  return state.groupResources[id]
+}
+
+export function getGroupResources(state, groupId) {
+  return ensureGroupResources(state, groupId)
+}
+
+export function syncActiveResources(state) {
+  ensureEconomyState(state)
+  state.resources = ensureGroupResources(state, state.activeGroup ?? 1)
+  return state.resources
+}
+
 export function ensureEconomyState(state) {
-  if (!state.resources) state.resources = createStockpile()
+  if (!state.groupResources || typeof state.groupResources !== 'object') {
+    state.groupResources = {}
+  }
+
   if (!state.economy) {
     state.economy = {
       seededScenario: null,
@@ -90,20 +115,34 @@ export function ensureEconomyState(state) {
       lastMessage: '',
     }
   }
+
+  // Совместимость со старым одиночным запасом: раскладываем его по группам.
+  if (state.resources && typeof state.resources === 'object') {
+    const legacyKeys = RESOURCE_KEYS.filter(
+      key => typeof state.resources[key] === 'number',
+    )
+    if (legacyKeys.length) {
+      const legacy = { ...createStockpile(), ...state.resources }
+      if (!state.groupResources[1]) state.groupResources[1] = { ...legacy }
+      if (!state.groupResources[2]) state.groupResources[2] = { ...legacy }
+    }
+  }
+
   return state.economy
 }
 
-export function canAfford(state, cost) {
-  ensureEconomyState(state)
+export function canAfford(state, cost, groupId) {
+  const pile = getGroupResources(state, groupId)
   return Object.entries(cost || {}).every(
-    ([type, amount]) => (state.resources[type] || 0) >= amount,
+    ([type, amount]) => (pile[type] || 0) >= amount,
   )
 }
 
-export function spendResources(state, cost) {
-  if (!canAfford(state, cost)) return false
+export function spendResources(state, cost, groupId) {
+  const pile = getGroupResources(state, groupId)
+  if (!canAfford(state, cost, groupId)) return false
   Object.entries(cost || {}).forEach(([type, amount]) => {
-    state.resources[type] = (state.resources[type] || 0) - amount
+    pile[type] = (pile[type] || 0) - amount
   })
   return true
 }
@@ -125,23 +164,23 @@ export function formatCost(cost) {
     .join(' ')
 }
 
-export function missingResources(state, cost) {
-  ensureEconomyState(state)
+export function missingResources(state, cost, groupId) {
+  const pile = getGroupResources(state, groupId)
   return Object.entries(cost || {}).reduce((missing, [type, amount]) => {
-    const available = state.resources[type] || 0
+    const available = pile[type] || 0
     if (available < amount) missing[type] = Math.ceil(amount - available)
     return missing
   }, {})
 }
 
-export function formatMissingResources(state, cost) {
-  return formatCost(missingResources(state, cost))
+export function formatMissingResources(state, cost, groupId) {
+  return formatCost(missingResources(state, cost, groupId))
 }
 
-export function addResources(state, type, amount) {
-  ensureEconomyState(state)
+export function addResources(state, type, amount, groupId) {
   if (!type || !amount) return
-  state.resources[type] = (state.resources[type] || 0) + amount
+  const pile = getGroupResources(state, groupId)
+  pile[type] = (pile[type] || 0) + amount
 }
 
 function isPlacementFree(state, type, col, row) {
@@ -251,11 +290,16 @@ function placeStructure(state, groupId, type, col, row) {
 
 export function seedEconomy(state, scenario) {
   const economy = ensureEconomyState(state)
-  if (economy.seededScenario === scenario) return state.resources
+  if (economy.seededScenario === scenario) return syncActiveResources(state)
 
   economy.seededScenario = scenario
   economy.marketId = null
-  state.resources = createStockpile()
+  state.groupResources = {
+    1: createStockpile(),
+    2: createStockpile(),
+    3: createStockpile(),
+  }
+  syncActiveResources(state)
 
   placeNode(state, 'forest', -16, -8)
   placeNode(state, 'forest', 15, 7)
