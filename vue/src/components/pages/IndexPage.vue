@@ -9,6 +9,12 @@
     </div>
 
     <div>
+      <RouterLink to="/editor">
+        Редактор карты
+      </RouterLink>
+    </div>
+
+    <div>
       <RouterLink to="/example">
         To Example
       </RouterLink>
