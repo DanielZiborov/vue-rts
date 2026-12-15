@@ -122,11 +122,6 @@ export const useMapEditor = () => {
       return
     }
 
-    if (tool === 'erase') {
-      clearCell(col, row)
-      return
-    }
-
     const groupId = GROUP_BY_TOOL[tool]
     if (groupId) {
       tool.startsWith('unit-')

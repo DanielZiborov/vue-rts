@@ -14,6 +14,8 @@
       <button type="button" @click="clearAll">Очистить</button>
     </section>
 
+    <EditorPalette />
+
     <EditorGrid />
   </div>
 </template>
@@ -22,6 +24,7 @@
 import { computed, ref } from 'vue'
 import { useMapEditor } from '@/composables/useMapEditor'
 import EditorGrid from './EditorGrid.vue'
+import EditorPalette from './EditorPalette.vue'
 
 const editor = useMapEditor()
 
