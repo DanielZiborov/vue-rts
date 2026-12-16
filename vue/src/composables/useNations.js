@@ -1,12 +1,12 @@
-// [Nozdrin] Поддержание модели наций в актуальном состоянии.
 import { ensureNationsState } from '@/store/game/nations'
 
 let loopStarted = false
 
-export function useNations(store) {
+export const useNations = (store) => {
   ensureNationsState(store.state.game)
 
-  if (loopStarted || typeof window === 'undefined') return
+  if (loopStarted || typeof window === 'undefined')
+    return
   loopStarted = true
 
   const tick = () => {
