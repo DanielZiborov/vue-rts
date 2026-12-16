@@ -16,6 +16,8 @@
 
     <EditorPalette />
 
+    <EditorActions />
+
     <EditorGrid />
   </div>
 </template>
@@ -25,6 +27,7 @@ import { computed, ref } from 'vue'
 import { useMapEditor } from '@/composables/useMapEditor'
 import EditorGrid from './EditorGrid.vue'
 import EditorPalette from './EditorPalette.vue'
+import EditorActions from './EditorActions.vue'
 
 const editor = useMapEditor()
 

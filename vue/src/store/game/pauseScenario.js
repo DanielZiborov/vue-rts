@@ -6,6 +6,7 @@ export function handlePause(state, event) {
     : !state.isPaused
 }
 
-export function handleScenario(state, event) {
-  Object.assign(state, createInitialState(event.name))
+export const handleScenario = (state, event) => {
+  const nextState = event.scenarioState ?? createInitialState(event.name)
+  Object.assign(state, nextState)
 }
