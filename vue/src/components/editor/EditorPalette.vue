@@ -1,0 +1,209 @@
+<template>
+  <section class="editor-palette">
+    <div class="palette-group">
+      <strong>Местность</strong>
+      <button
+        v-for="tool in terrainTools"
+        :key="tool.value"
+        type="button"
+        :class="{ active: state.tool === tool.value }"
+        @click="selectTool(tool.value)"
+      >{{ tool.label }}</button>
+    </div>
+
+    <div class="palette-group">
+      <strong>Персонажи</strong>
+      <button
+        v-for="tool in unitTools"
+        :key="tool.value"
+        type="button"
+        :class="{ active: state.tool === tool.value }"
+        @click="selectTool(tool.value)"
+      >{{ tool.label }}</button>
+      <select v-model="state.unitRole">
+        <option v-for="role in unitRoles" :key="role.value" :value="role.value">
+          {{ role.label }}
+        </option>
+      </select>
+    </div>
+
+    <div class="palette-group">
+      <strong>Здания</strong>
+      <button
+        v-for="tool in buildingTools"
+        :key="tool.value"
+        type="button"
+        :class="{ active: state.tool === tool.value }"
+        @click="selectTool(tool.value)"
+      >{{ tool.label }}</button>
+      <select v-model="state.buildingType">
+        <option v-for="type in buildingTypes" :key="type.value" :value="type.value">
+          {{ type.label }}
+        </option>
+      </select>
+    </div>
+
+    <div class="palette-group">
+      <strong>Объекты ресурсов</strong>
+      <button
+        v-for="tool in resourceTools"
+        :key="tool.value"
+        type="button"
+        :class="{ active: state.tool === tool.value }"
+        @click="selectTool(tool.value)"
+      >{{ tool.label }}</button>
+    </div>
+
+    <div class="palette-group resources-setup">
+      <strong>Начальные ресурсы</strong>
+      <div
+        v-for="side in resourceSides"
+        :key="side.id"
+        class="resource-side"
+      >
+        <span class="side" :class="`side--${side.id}`">{{ side.label }}</span>
+        <label v-for="type in resourceTypes" :key="`${side.id}-${type}`">
+          {{ type }}
+          <input
+            type="number"
+            min="0"
+            :value="state.resources[side.id][type]"
+            @input="setResource(side.id, type, $event.target.value)"
+          >
+        </label>
+      </div>
+    </div>
+
+    <small>ЛКМ - разместить объект, ПКМ - удалить</small>
+  </section>
+</template>
+
+<script setup>
+import { useMapEditor } from '@/composables/useMapEditor'
+
+const { state, setResource } = useMapEditor()
+
+const selectTool = (tool) => (state.tool = tool)
+
+const resourceTypes = ['wood', 'stone', 'ore', 'gold']
+
+const resourceSides = [
+  { id: 1, label: 'Свои' },
+  { id: 2, label: 'Враг' }
+]
+
+const terrainTools = [
+  { value: 'land', label: 'Трава' },
+  { value: 'water', label: 'Вода' }
+]
+
+const unitTools = [
+  { value: 'unit-ally', label: 'Свой персонаж' },
+  { value: 'unit-enemy', label: 'Враг' }
+]
+
+const unitRoles = [
+  { value: 'melee', label: 'Ближний бой' },
+  { value: 'ranged', label: 'Дальний бой' }
+]
+
+const buildingTools = [
+  { value: 'building-ally', label: 'Своё здание' },
+  { value: 'building-enemy', label: 'Вражеское' }
+]
+
+const buildingTypes = [
+  { value: 'barracks', label: 'Казарма' },
+  { value: 'outpost', label: 'Пост' },
+  { value: 'storage', label: 'Склад' },
+  { value: 'market', label: 'Рынок' }
+]
+
+const resourceTools = [
+  { value: 'resource-forest', label: '🌲 Лес' },
+  { value: 'resource-stone', label: '🪨 Камень' },
+  { value: 'resource-ore', label: '⛏️ Руда' },
+  { value: 'resource-gold', label: '🪙 Золото' }
+]
+</script>
+
+<style scoped>
+.editor-palette {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: rgba(24, 35, 29, 0.85);
+}
+
+.palette-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.palette-group strong {
+  min-width: 110px;
+  color: #b7ffc1;
+  font-size: 12px;
+}
+
+.editor-palette button.active {
+  border-color: #72ff72;
+  background: rgba(114, 255, 114, 0.16);
+}
+
+.editor-palette select,
+.editor-palette input {
+  padding: 4px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f5f8f5;
+  font: inherit;
+}
+
+.editor-palette select option {
+  color: #000;
+  background: #fff;
+}
+
+.resources-setup {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.resource-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.resource-side label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.resource-side input {
+  width: 64px;
+}
+
+.side {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.side--1 {
+  background: rgba(79, 124, 255, 0.35);
+}
+
+.side--2 {
+  background: rgba(255, 91, 84, 0.35);
+}
+</style>

@@ -1,3 +1,5 @@
+import { checkVictory } from './victory'
+
 export function remainingGroups(state) {
   const aliveGroups = new Set()
 
@@ -7,10 +9,12 @@ export function remainingGroups(state) {
   return [...aliveGroups]
 }
 
-export function finishIfGameOver(state) {
-  const groups = remainingGroups(state)
+export const finishIfGameOver = (state) => {
+  if (state.result)
+    return
 
-  if (!state.result && groups.length <= 1) {
-    state.result = { winner: groups[0] ?? null }
-  }
+  const result = checkVictory(state)
+
+  if (result)
+    state.result = result
 }
