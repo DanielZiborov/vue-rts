@@ -44,10 +44,10 @@
 </template>
 
 <script setup>
-
 import { computed } from 'vue'
 import { useStore } from 'vuex'
 import { useNations } from '@/composables/useNations'
+import { useAllianceAI } from '@/composables/useAllianceAI'
 import {
   NATIONS,
   RELATION_LABELS,
@@ -55,11 +55,12 @@ import {
   ensureNationsState,
   getRelation,
   otherNations,
-  requestAlliance,
+  requestAlliance
 } from '@/store/game/nations'
 
 const store = useStore()
 useNations(store)
+useAllianceAI(store)
 
 const playerGroup = computed(() => store.state.game.activeGroup || 1)
 const playerNation = computed(() => NATIONS[playerGroup.value] || NATIONS[1])
@@ -68,32 +69,29 @@ const nations = computed(() => otherNations(playerGroup.value))
 const diplomacy = computed(() => ensureNationsState(store.state.game))
 const pendingForPlayer = computed(() =>
   (diplomacy.value.pendingAlliance || []).filter(
-    request => request.from === playerGroup.value,
-  ),
+    request => request.from === playerGroup.value
+  )
 )
 const recentMessages = computed(() =>
-  (diplomacy.value.messages || []).slice(-5),
+  (diplomacy.value.messages || []).slice(-5)
 )
 
-function relationOf(nationId) {
-  return getRelation(store.state.game, playerGroup.value, nationId)
-}
+const relationOf = (nationId) =>
+  getRelation(store.state.game, playerGroup.value, nationId)
 
-function relationLabel(nationId) {
-  return RELATION_LABELS[relationOf(nationId)] || relationOf(nationId)
-}
+const relationLabel = (nationId) =>
+  RELATION_LABELS[relationOf(nationId)] || relationOf(nationId)
 
-function hasPending(nationId) {
-  return (diplomacy.value.pendingAlliance || []).some(
-    request => request.from === playerGroup.value && request.to === nationId,
+const hasPending = (nationId) =>
+  (diplomacy.value.pendingAlliance || []).some(
+    request => request.from === playerGroup.value && request.to === nationId
   )
-}
 
-function askAlliance(nationId) {
+const askAlliance = (nationId) => {
   requestAlliance(store.state.game, playerGroup.value, nationId)
 }
 
-function declareRivalry(nationId) {
+const declareRivalry = (nationId) => {
   // Выбор соперничества сразу объявляет войну, без подтверждения.
   declareWar(store.state.game, playerGroup.value, nationId)
 }
