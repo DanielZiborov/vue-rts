@@ -2,15 +2,6 @@
   <div class="controls-row header">
     <strong>RTS · группа {{ activeGroup }}</strong>
     <div class="header-actions">
-      <button
-        type="button"
-        :class="{ active: showDiplomacy }"
-        aria-label="Дипломатия"
-        :aria-pressed="showDiplomacy"
-        @click="showDiplomacy = !showDiplomacy"
-      >
-        Политика
-      </button>
       <button type="button" @click="$emit('togglePause')">
         {{ isPaused ? 'Продолжить' : 'Пауза' }}
       </button>
@@ -31,15 +22,9 @@
       <option value="crossfire">Перекрёстный бой</option>
     </select>
   </div>
-
-  <DiplomacyPanel v-if="showDiplomacy" />
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-
-import DiplomacyPanel from './DiplomacyPanel.vue'
-
 interface Props {
   activeGroup: number
   isPaused: boolean
@@ -54,8 +39,6 @@ const emit = defineEmits<{
   toggleExpanded: []
   changeScenario: [scenario: string]
 }>()
-
-const showDiplomacy = ref(false)
 
 const changeScenario = (event: Event) => {
   const target = event.target

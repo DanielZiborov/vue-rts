@@ -23,6 +23,7 @@ export const useAllianceAI = (store) => {
       }
     }
 
+    
     requestAnimationFrame(tick)
   }
 

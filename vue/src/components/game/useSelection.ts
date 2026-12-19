@@ -16,56 +16,63 @@ interface SelectionContext {
   gameField: { value: HTMLElement | null }
 }
 
-export function useSelection(context: SelectionContext) {
+export const useSelection = (context: SelectionContext) => {
   const dragStart = ref<Position | null>(null)
   const dragCurrent = ref<Position | null>(null)
 
   const selectionBox = computed(() => dragStart.value && dragCurrent.value)
 
   const selectionBoxStyle = computed(() => {
-    if (!dragStart.value || !dragCurrent.value) return {}
+    if (!dragStart.value || !dragCurrent.value)
+      return {}
 
     return {
       left: `${Math.min(dragStart.value.x, dragCurrent.value.x)}px`,
       top: `${Math.min(dragStart.value.y, dragCurrent.value.y)}px`,
       width: `${Math.abs(dragCurrent.value.x - dragStart.value.x)}px`,
-      height: `${Math.abs(dragCurrent.value.y - dragStart.value.y)}px`,
+      height: `${Math.abs(dragCurrent.value.y - dragStart.value.y)}px`
     }
   })
 
-  function selectUnit(unitId: number, event: MouseEvent) {
+  const selectUnit = (unitId: number, event: MouseEvent) => {
     context.enqueue({
       type: 'select',
       unitIds: [unitId],
-      append: event.shiftKey,
+      append: event.shiftKey
     })
   }
 
-  function selectBuilding(buildingId: number) {
+  const selectBuilding = (buildingId: number) => {
     context.enqueue({ type: 'select', buildingId })
   }
 
-  function handleMouseDown(event: MouseEvent) {
-    if (event.button !== 0 || !context.gameField.value) return
+  const handleMouseDown = (event: MouseEvent) => {
+    if (event.button !== 0 || !context.gameField.value)
+      return
 
     const target = event.target
-    if (target instanceof Element && target.closest('.game-controls, .game-result')) return
-    if (target instanceof Element && target.closest('[data-entity-type]')) return
+    if (target instanceof Element && target.closest('.game-controls, .game-result, .diplomacy-window, .diplomacy-toggle'))
+      return
+    if (target instanceof Element && target.closest('[data-entity-type]'))
+      return
 
     const point = context.localPosition(event)
-    if (!point) return
+    if (!point)
+      return
 
     dragStart.value = point
     dragCurrent.value = point
   }
 
-  function handleMouseMove(event: MouseEvent) {
-    if (!dragStart.value) return
+  const handleMouseMove = (event: MouseEvent) => {
+    if (!dragStart.value)
+      return
     dragCurrent.value = context.localPosition(event)
   }
 
-  function handleMouseUp(event: MouseEvent) {
-    if (!dragStart.value || !dragCurrent.value) return
+  const handleMouseUp = (event: MouseEvent) => {
+    if (!dragStart.value || !dragCurrent.value)
+      return
 
     const start = dragStart.value
     const end = dragCurrent.value
@@ -93,7 +100,7 @@ export function useSelection(context: SelectionContext) {
           type: 'move',
           unitIds: context.selectedUnitIds.value,
           destination: context.screenToWorld(point.x, point.y),
-          append: event.shiftKey,
+          append: event.shiftKey
         })
       }
     }
@@ -102,8 +109,9 @@ export function useSelection(context: SelectionContext) {
     dragCurrent.value = null
   }
 
-  function handleMouseLeave() {
-    if (!dragStart.value) return
+  const handleMouseLeave = () => {
+    if (!dragStart.value)
+      return
     dragStart.value = null
     dragCurrent.value = null
   }
@@ -118,6 +126,6 @@ export function useSelection(context: SelectionContext) {
     handleMouseDown,
     handleMouseMove,
     handleMouseUp,
-    handleMouseLeave,
+    handleMouseLeave
   }
 }

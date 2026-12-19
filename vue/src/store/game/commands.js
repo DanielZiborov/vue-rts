@@ -2,13 +2,9 @@ import { TILE_SIZE } from './terrain'
 import { findUnit } from './units'
 import { getPath } from './pathfinding'
 import { findTarget, getAttackPath } from './combat'
+import { areAtWar } from './nations'
 
-export function startCommand(
-  state,
-  unit,
-  command,
-  reservedCells = new Set(),
-) {
+export const startCommand = (state, unit, command, reservedCells = new Set()) => {
   unit.activeCommand = command
   unit.target = null
 
@@ -20,7 +16,11 @@ export function startCommand(
   } else if (command.type === 'attack') {
     const target = findTarget(state, command.targetType, command.targetId)
 
-    if (!target || target.groupId === unit.groupId) {
+    if (
+      !target ||
+      target.groupId === unit.groupId ||
+      !areAtWar(state, unit.groupId, target.groupId)
+    ) {
       unit.activeCommand = null
       startNextCommand(state, unit)
       return
@@ -30,31 +30,30 @@ export function startCommand(
     unit.target = { x: target.x, y: target.y }
   }
 
-  if (state.selectedUnitIds.includes(unit.id)) {
+  if (state.selectedUnitIds.includes(unit.id))
     state.targetPosition = unit.target
-  }
 }
 
-export function startNextCommand(state, unit) {
+export const startNextCommand = (state, unit) => {
   const nextCommand = unit.commandQueue.shift()
 
   unit.activeCommand = null
   unit.target = null
   unit.path = []
 
-  if (nextCommand) {
+  if (nextCommand)
     startCommand(state, unit, nextCommand)
-  } else if (state.selectedUnitIds.includes(unit.id)) {
+  else if (state.selectedUnitIds.includes(unit.id))
     state.targetPosition = null
-  }
 }
 
-export function orderUnits(state, unitIds, command, append) {
+export const orderUnits = (state, unitIds, command, append) => {
   const reservedCells = new Set()
 
   for (const unitId of unitIds) {
     const unit = findUnit(state, unitId)
-    if (!unit) continue
+    if (!unit)
+      continue
 
     if (append && unit.activeCommand) {
       unit.commandQueue.push({ ...command })
@@ -70,7 +69,7 @@ export function orderUnits(state, unitIds, command, append) {
       for (let row = -1; row <= 1; row++) {
         for (let col = -1; col <= 1; col++) {
           reservedCells.add(
-            `${Math.round(endpoint.x / TILE_SIZE) + col}:${Math.round(endpoint.y / TILE_SIZE) + row}`,
+            `${Math.round(endpoint.x / TILE_SIZE) + col}:${Math.round(endpoint.y / TILE_SIZE) + row}`
           )
         }
       }

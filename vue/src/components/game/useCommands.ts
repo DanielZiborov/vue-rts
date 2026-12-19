@@ -1,4 +1,20 @@
+import { areAtWar } from '@/store/game/nations'
+
+interface GameEntity {
+  id: number
+  groupId: number
+}
+
+
 interface CommandContext {
+  store: {
+    state: {
+      game: {
+        units: GameEntity[]
+        buildings: GameEntity[]
+      }
+    }
+  }
   selectedUnitIds: { value: number[] }
   localPosition: (event: MouseEvent) => { x: number, y: number } | null
   screenToWorld: (x: number, y: number) => { x: number, y: number }
@@ -10,7 +26,7 @@ export const useCommands = (context: CommandContext) => {
     const targetElement = event.target
     if (
       targetElement instanceof Element &&
-      targetElement.closest('.game-controls, .game-result')
+      targetElement.closest('.game-controls, .game-result, .diplomacy-window, .diplomacy-toggle')
     ) {
       return
     }
@@ -20,11 +36,28 @@ export const useCommands = (context: CommandContext) => {
       : null
 
     if (entityElement && context.selectedUnitIds.value.length > 0) {
+      const targetType = entityElement.dataset.entityType
+      const targetId = Number(entityElement.dataset.entityId)
+      const game = context.store.state.game
+      const collection = targetType === 'building' ? game.buildings : game.units
+      const target = collection.find(entity => entity.id === targetId)
+      const selectedUnits = game.units.filter(unit =>
+        context.selectedUnitIds.value.includes(unit.id)
+      )
+
+      if (
+        !target ||
+        selectedUnits.length === 0 ||
+        !selectedUnits.every(unit => areAtWar(game, unit.groupId, target.groupId))
+      ) {
+        return
+      }
+
       context.enqueue({
         type: 'attack',
         unitIds: context.selectedUnitIds.value,
-        targetType: entityElement.dataset.entityType,
-        targetId: Number(entityElement.dataset.entityId),
+        targetType,
+        targetId,
         append: event.shiftKey,
       })
     } else if (context.selectedUnitIds.value.length > 0) {

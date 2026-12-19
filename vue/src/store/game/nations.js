@@ -41,7 +41,6 @@ export const ensureNationsState = (state) => {
   if (!Array.isArray(nations.messages)) nations.messages = []
   if (!nations.nextRequestId) nations.nextRequestId = 1
 
-  // По умолчанию все нации враждебны друг другу.
   const ids = nationIds()
   ids.forEach((first) => {
     ids.forEach((second) => {
@@ -68,11 +67,45 @@ export const areAllied = (state, first, second) =>
 export const areAtWar = (state, first, second) =>
   getRelation(state, first, second) === RELATION.WAR
 
+const findCommandTarget = (state, command) => {
+  const collection = command.targetType === 'building'
+    ? state.buildings
+    : state.units
+  return (collection || []).find(entity => entity.id === command.targetId)
+}
+
+const cancelAttacksOnAllies = (state) => {
+  const attacksAlly = (unit, command) => {
+    if (!command || command.type !== 'attack')
+      return false
+    const target = findCommandTarget(state, command)
+    return Boolean(target) && areAllied(state, unit.groupId, target.groupId)
+  }
+
+  ;(state.units || []).forEach((unit) => {
+    if (Array.isArray(unit.commandQueue)) {
+      unit.commandQueue = unit.commandQueue.filter(
+        command => !attacksAlly(unit, command)
+      )
+    }
+
+    if (attacksAlly(unit, unit.activeCommand)) {
+      unit.activeCommand = null
+      unit.target = null
+      unit.path = []
+      if ((state.selectedUnitIds || []).includes(unit.id))
+        state.targetPosition = null
+    }
+  })
+}
+
 export const setRelation = (state, first, second, relation) => {
   if (first === second)
     return
   const nations = ensureNationsState(state)
   nations.relations[pairKey(first, second)] = relation
+  if (relation === RELATION.ALLY)
+    cancelAttacksOnAllies(state)
 }
 
 export const declareWar = (state, first, second) => {
@@ -142,7 +175,6 @@ export const warsOf = (state, groupId) =>
     id => id !== groupId && areAtWar(state, groupId, id)
   )
 
-// Условная сила нации: персонажи, здания и запас золота.
 export const nationStrength = (state, groupId) => {
   const unitPower = (state.units || [])
     .filter(unit => unit.groupId === groupId)
