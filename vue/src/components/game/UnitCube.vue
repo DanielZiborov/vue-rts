@@ -1,21 +1,51 @@
+
 <template>
   <div class="unit-cube-scene">
-    <div class="unit-cube" :style="cubeStyle">
-      <div class="cube-face cube-face--front">
-        <span class="cube-eye cube-eye--left" />
-        <span class="cube-eye cube-eye--right" />
-        <span class="cube-mouth" />
+    <div
+        class="soldier"
+        :class="`soldier--direction-${direction}`"
+    >
+      <!-- Шлем -->
+      <div class="helmet">
+        <div class="helmet-top" />
+        <div class="helmet-band" />
+        <div class="eye eye--left" />
+        <div class="eye eye--right" />
+        <div class="face-guard" />
       </div>
-      <div class="cube-face cube-face--back">
-        <span class="cube-back-cross" />
+
+      <!-- Корпус -->
+      <div class="body">
+        <div class="armor">
+          <div class="armor-center" />
+          <div class="armor-rivet armor-rivet--left" />
+          <div class="armor-rivet armor-rivet--right" />
+        </div>
+        <div class="belt" />
       </div>
-      <div class="cube-face cube-face--left">
-        <span class="cube-stripe" />
+
+      <!-- Левая рука -->
+      <div class="arm arm--left" />
+
+      <!-- Правая рука -->
+      <div class="arm arm--right" />
+
+      <!-- Меч -->
+      <div class="sword">
+        <div class="sword-blade" />
+        <div class="sword-guard" />
+        <div class="sword-handle" />
       </div>
-      <div class="cube-face cube-face--right">
-        <span class="cube-stripe cube-stripe--alt" />
+
+      <!-- Щит -->
+      <div class="shield">
+        <div class="shield-emblem" />
       </div>
-      <div class="cube-face cube-face--top" />
+
+      <!-- Задняя броня -->
+      <div class="back-armor">
+        <div class="back-detail" />
+      </div>
     </div>
   </div>
 </template>
@@ -28,9 +58,9 @@ const props = defineProps({
   direction: { type: Number, default: 0 },
 })
 
-const cubeStyle = computed(() => ({
-  transform: `rotateX(-12deg) rotateY(${props.direction * 45}deg)`,
-}))
+const direction = computed(() =>
+    ((props.direction % 8) + 8) % 8
+)
 </script>
 
 <style scoped>
@@ -38,114 +68,264 @@ const cubeStyle = computed(() => ({
   position: absolute;
   left: 50%;
   bottom: 4px;
-  width: 30px;
-  height: 34px;
+  width: 40px;
+  height: 48px;
   transform: translateX(-50%);
-  perspective: 150px;
   pointer-events: none;
 }
 
-.unit-cube {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 120ms linear;
+.soldier {
+  position: absolute;
+  inset: 0;
+  --armor: var(--group-color, #4f7cff);
 }
 
-.cube-face {
+/* Шлем */
+
+.helmet {
   position: absolute;
-  left: 2px;
+  z-index: 4;
+  left: 11px;
   top: 2px;
-  width: 26px;
-  height: 30px;
-  border: 1px solid color-mix(in srgb, var(--group-color, #4f7cff), #101010 45%);
-  background: var(--group-color, #4f7cff);
-  backface-visibility: hidden;
+  width: 18px;
+  height: 17px;
+  border: 1px solid #65543b;
+  border-radius: 7px 7px 4px 4px;
+  background: linear-gradient(135deg, #e4d4a3, #93805a);
 }
 
-.cube-face--front {
-  transform: translateZ(13px);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--group-color, #4f7cff), #ffffff 18%), var(--group-color, #4f7cff));
-}
-
-.cube-eye {
+.helmet-top {
   position: absolute;
-  top: 8px;
-  width: 4px;
-  height: 5px;
+  left: 3px;
+  top: -3px;
+  width: 12px;
+  height: 7px;
+  border-radius: 50% 50% 0 0;
+  background: #e6d5a7;
+  border: 1px solid #766544;
+}
+
+.helmet-band {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #65563d;
+}
+
+.eye {
+  position: absolute;
+  top: 10px;
+  width: 3px;
+  height: 3px;
+  background: #252525;
   border-radius: 50%;
-  background: #101820;
 }
 
-.cube-eye--left { left: 6px; }
-.cube-eye--right { right: 6px; }
+.eye--left { left: 4px; }
+.eye--right { right: 4px; }
 
-.cube-mouth {
+.face-guard {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 0;
+  height: 3px;
+  background: #a58d5d;
+}
+
+/* Корпус */
+
+.body {
+  position: absolute;
+  z-index: 3;
+  left: 9px;
+  top: 18px;
+  width: 22px;
+  height: 24px;
+  border-radius: 5px 5px 4px 4px;
+  background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--armor), black 25%),
+      var(--armor),
+      color-mix(in srgb, var(--armor), white 15%)
+  );
+  border: 1px solid color-mix(in srgb, var(--armor), black 40%);
+}
+
+.armor {
+  position: absolute;
+  inset: 3px 3px 5px;
+  border: 1px solid rgba(235, 220, 175, .8);
+  border-radius: 3px;
+  background: linear-gradient(
+      135deg,
+      rgba(255,255,255,.2),
+      transparent
+  );
+}
+
+.armor-center {
   position: absolute;
   left: 50%;
-  bottom: 6px;
-  width: 10px;
-  height: 2px;
-  background: #101820;
+  top: 2px;
+  bottom: 2px;
+  width: 2px;
   transform: translateX(-50%);
+  background: rgba(255,255,255,.25);
 }
 
-.cube-face--back {
-  transform: rotateY(180deg) translateZ(13px);
-  background: color-mix(in srgb, var(--group-color, #4f7cff), #101010 55%);
-}
-
-.cube-back-cross,
-.cube-back-cross::after {
+.armor-rivet {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 14px;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.65);
-  transform: translate(-50%, -50%);
-}
-
-.cube-back-cross::after {
-  content: '';
-  transform: translate(-50%, -50%) rotate(90deg);
-}
-
-.cube-face--left {
-  transform: rotateY(-90deg) translateZ(13px);
-  background: color-mix(in srgb, var(--group-color, #4f7cff), #101010 25%);
-}
-
-.cube-stripe {
-  position: absolute;
-  left: 50%;
   top: 4px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #e9d5a0;
+}
+
+.armor-rivet--left { left: 2px; }
+.armor-rivet--right { right: 2px; }
+
+.belt {
+  position: absolute;
+  left: 0;
+  right: 0;
   bottom: 4px;
-  width: 4px;
-  background: rgba(255, 255, 255, 0.72);
+  height: 3px;
+  background: #57412d;
+  border-top: 1px solid #c2a66d;
+}
+
+/* Руки */
+
+.arm {
+  position: absolute;
+  z-index: 2;
+  top: 22px;
+  width: 7px;
+  height: 13px;
+  border: 1px solid #65543b;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #a18c60, #e0cea0);
+}
+
+.arm--left { left: 3px; }
+.arm--right { right: 3px; }
+
+/* Меч */
+
+.sword {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  top: 17px;
+  width: 8px;
+  height: 23px;
+  transform: rotate(-25deg);
+}
+
+.sword-blade {
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 3px;
+  height: 16px;
+  background: linear-gradient(90deg, #87939d, white, #87939d);
+  clip-path: polygon(0 0, 100% 0, 100% 85%, 50% 100%, 0 85%);
+}
+
+.sword-guard {
+  position: absolute;
+  top: 15px;
+  left: 0;
+  width: 9px;
+  height: 3px;
+  border-radius: 2px;
+  background: #d9bd7e;
+}
+
+.sword-handle {
+  position: absolute;
+  top: 18px;
+  left: 3px;
+  width: 3px;
+  height: 6px;
+  background: #60432c;
+}
+
+/* Щит */
+
+.shield {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  top: 21px;
+  width: 12px;
+  height: 16px;
+  background: #d5b77a;
+  border: 1px solid #76603e;
+  clip-path: polygon(0 0, 100% 0, 90% 70%, 50% 100%, 10% 70%);
+}
+
+.shield-emblem {
+  position: absolute;
+  inset: 3px;
+  background: var(--armor);
+  clip-path: polygon(50% 0, 100% 30%, 50% 100%, 0 30%);
+}
+
+/* Задняя броня */
+
+.back-armor {
+  display: none;
+  position: absolute;
+  z-index: 4;
+  left: 10px;
+  top: 19px;
+  width: 20px;
+  height: 22px;
+  background: linear-gradient(90deg, #796b4f, #d3c29a, #796b4f);
+  border: 1px solid #514733;
+  border-radius: 4px;
+}
+
+.back-detail {
+  position: absolute;
+  left: 50%;
+  top: 3px;
+  bottom: 3px;
+  width: 3px;
   transform: translateX(-50%);
+  background: #82704b;
 }
 
-.cube-face--right {
-  transform: rotateY(90deg) translateZ(13px);
-  background: color-mix(in srgb, var(--group-color, #4f7cff), #101010 35%);
+/* Направления: показываем условный вид со спины */
+
+.soldier--direction-4 .helmet,
+.soldier--direction-4 .body {
+  display: none;
 }
 
-.cube-stripe--alt {
-  left: 4px;
-  right: 4px;
-  top: 50%;
-  bottom: auto;
-  width: auto;
-  height: 4px;
-  transform: translateY(-50%);
+.soldier--direction-4 .back-armor {
+  display: block;
 }
 
-.cube-face--top {
-  width: 26px;
-  height: 26px;
-  transform: rotateX(90deg) translateZ(15px);
-  background: color-mix(in srgb, var(--group-color, #4f7cff), #ffffff 30%);
+.soldier--direction-4 .eye {
+  display: none;
+}
+
+.soldier--direction-4 .sword {
+  transform: rotate(25deg);
+}
+
+/* При виде сбоку */
+
+.soldier--direction-0 .shield,
+.soldier--direction-0 .sword,
+.soldier--direction-4 .shield,
+.soldier--direction-4 .sword {
+  opacity: 1;
 }
 </style>
