@@ -46,6 +46,7 @@
       :selected="selectedUnitIds.includes(unit.id)"
       :x="worldToScreenX(unit.x, unit.y)"
       :y="worldToScreenY(unit.x, unit.y)"
+      :direction="unit.direction || 0"
       :style="{ zIndex: Math.round(worldToScreenY(unit.x, unit.y) + 12) }"
       @select="$emit('selectUnit', unit.id, $event)"
     />
@@ -64,8 +65,14 @@
 </template>
 
 <script setup lang="ts">
+import { useStore } from 'vuex'
 import GameBuilding from './GameBuilding.vue'
 import GameUnit from './GameUnit.vue'
+import { useUnitDirections } from '@/composables/useUnitDirections'
+
+const store = useStore()
+useUnitDirections(store)
+
 
 interface Position {
   x: number
@@ -99,6 +106,7 @@ interface Unit {
   maxHealth: number
   x: number
   y: number
+  direction?: number
 }
 
 interface Props {

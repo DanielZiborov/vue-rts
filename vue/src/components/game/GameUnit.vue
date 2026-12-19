@@ -9,7 +9,7 @@
     <div class="unit-shadow" />
     <UnitHealthBar :health="health" :max-health="maxHealth" />
 
-    <UnitCube :group-id="groupId" />
+    <UnitCube :group-id="groupId" :direction="direction || 0" />
 
     <div v-if="selected" class="selection-circle" />
   </div>
@@ -18,9 +18,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import UnitHealthBar from './UnitHealthBar.vue'
-
 import UnitCube from './UnitCube.vue'
-
 import {
   getEntityAttributes,
   getGroupStyle,
@@ -34,6 +32,7 @@ interface Props {
   x: number
   y: number
   selected: boolean
+  direction?: number
 }
 
 const props = defineProps<Props>()
