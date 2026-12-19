@@ -5,22 +5,28 @@
       <span class="map-editor-size">Карта: {{ size }}×{{ size }}</span>
     </header>
 
-    <section class="editor-size-setup">
-      <label>
-        Количество секций на сторону:
-        <input v-model.number="sizeInput" type="number" min="2" max="12">
-      </label>
-      <button type="button" @click="applySize">Создать карту N×N</button>
-      <button type="button" @click="clearAll">Очистить</button>
-    </section>
+    <div class="map-editor-layout">
+      <div class="map-editor-stage">
+        <EditorGrid />
+      </div>
 
-    <EditorPalette />
+      <aside class="map-editor-sidebar">
+        <section class="editor-size-setup">
+          <label>
+            Количество секций на сторону:
+            <input v-model.number="sizeInput" type="number" min="2" max="12">
+          </label>
+          <button type="button" @click="applySize">Создать карту N×N</button>
+          <button type="button" @click="clearAll">Очистить</button>
+        </section>
 
-    <EditorActions />
+        <EditorPalette />
 
-    <EditorVictory />
+        <EditorActions />
 
-    <EditorGrid />
+        <EditorVictory />
+      </aside>
+    </div>
   </div>
 </template>
 
@@ -43,17 +49,23 @@ const clearAll = () => editor.clearAll()
 
 <style scoped>
 .map-editor {
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
   gap: 14px;
   padding: 20px;
   color: #eef5ee;
+  overflow: hidden;
 }
 
 .map-editor-header {
+  flex: 0 0 auto;
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
   gap: 12px;
+  padding-right: 140px;
 }
 
 .map-editor-header h1 {
@@ -64,6 +76,32 @@ const clearAll = () => editor.clearAll()
 .map-editor-size {
   font-size: 13px;
   color: #b7ffc1;
+}
+
+.map-editor-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 14px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.map-editor-stage {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.map-editor-sidebar {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .editor-size-setup {

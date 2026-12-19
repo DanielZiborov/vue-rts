@@ -13,8 +13,6 @@
       Цель по золоту
       <input v-model.number="state.victory.goldTarget" type="number" min="10" step="10">
     </label>
-
-    <small>{{ activeMode.name }}</small>
   </section>
 </template>
 
@@ -28,8 +26,6 @@ const { state } = useMapEditor()
 const modes = Object.values(VICTORY_MODES)
 
 const isEconomy = computed(() => state.victory.mode === 'economy_gold')
-
-const activeMode = computed(() => VICTORY_MODES[state.victory.mode] || VICTORY_MODES.destroy_all)
 </script>
 
 <style scoped>

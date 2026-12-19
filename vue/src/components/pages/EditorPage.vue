@@ -11,17 +11,18 @@ import MapEditor from '@/components/editor/MapEditor.vue'
 
 <style scoped>
 .editor-page {
-  position: relative;
-  min-height: 100vh;
+  position: fixed;
+  inset: 0;
   box-sizing: border-box;
   background: #021306;
-  overflow-x: hidden;
+  overflow: hidden;
 }
 
 .editor-back {
   position: fixed;
-  right: 18px;
-  top: 18px;
+  right: 20px;
+  top: 20px;
+  z-index: 10;
   padding: 8px 12px;
   border-radius: 8px;
   background: rgba(24, 35, 29, 0.9);

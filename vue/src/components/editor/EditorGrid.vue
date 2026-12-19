@@ -25,7 +25,7 @@ import { useMapEditor } from '@/composables/useMapEditor'
 const { state, cells, paintAt, removeAt } = useMapEditor()
 
 const gridStyle = computed(() => ({
-  gridTemplateColumns: `repeat(${state.size}, minmax(0, 1fr))`,
+  gridTemplateColumns: `repeat(${state.size}, minmax(0, 1fr))`
 }))
 
 const cellClass = (cell) => [
@@ -43,16 +43,24 @@ const removeCell = (cell) => removeAt(cell.col, cell.row)
 
 <style scoped>
 .editor-grid-wrap {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: auto;
   padding: 6px;
   border-radius: 10px;
   background: rgba(0, 0, 0, 0.28);
+  container-type: size;
 }
 
 .editor-grid {
   display: grid;
   gap: 3px;
-  width: min(560px, 70vw);
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
 }
 
 .editor-cell {

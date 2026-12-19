@@ -1,13 +1,13 @@
 <template>
   <section class="editor-actions">
-    <label>
-      Название сценария
+    <label class="field">
+      <span class="field-label">Название сценария</span>
       <input v-model="state.name" type="text" maxlength="40">
     </label>
     <button type="button" @click="save">Сохранить</button>
 
-    <label>
-      Загрузить
+    <label class="field">
+      <span class="field-label">Загрузить</span>
       <select v-model="selectedName">
         <option value="">Выберите...</option>
         <option
@@ -102,19 +102,27 @@ onMounted(refresh)
 .editor-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   gap: 8px;
-  padding: 10px;
+  padding: 20px 10px 10px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 10px;
   background: rgba(24, 35, 29, 0.85);
 }
 
-.editor-actions label {
-  display: grid;
-  gap: 3px;
+.editor-actions .field {
+  position: relative;
+  display: inline-flex;
   font-size: 11px;
   color: #b7ffc1;
+}
+
+.editor-actions .field-label {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  margin-bottom: 3px;
+  white-space: nowrap;
 }
 
 .editor-actions input,
