@@ -40,11 +40,10 @@ const emit = defineEmits<{
   changeScenario: [scenario: string]
 }>()
 
-function changeScenario(event: Event) {
+const changeScenario = (event: Event) => {
   const target = event.target
-  if (target instanceof HTMLSelectElement) {
+  if (target instanceof HTMLSelectElement)
     emit('changeScenario', target.value)
-  }
 }
 </script>
 

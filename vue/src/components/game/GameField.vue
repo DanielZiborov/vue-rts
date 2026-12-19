@@ -32,6 +32,23 @@
 
     <GameControls />
 
+    <button
+      type="button"
+      class="diplomacy-toggle"
+      :class="{ active: showDiplomacy }"
+      aria-label="Политика"
+      :aria-expanded="showDiplomacy"
+      :aria-pressed="showDiplomacy"
+      @click="showDiplomacy = !showDiplomacy"
+    >
+      Политика
+    </button>
+
+    <DiplomacyPanel
+      v-if="showDiplomacy"
+      @close="showDiplomacy = false"
+    />
+
     <GameResult
       v-if="result"
       :result="result"
@@ -44,6 +61,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useStore } from 'vuex'
+import DiplomacyPanel from './DiplomacyPanel.vue'
 import GameControls from './GameControls.vue'
 import GameMap from './GameMap.vue'
 import GameResult from './GameResult.vue'
@@ -61,6 +79,7 @@ interface Position {
 
 const TILE_SIZE = 50
 const gameField = ref<HTMLElement | null>(null)
+const showDiplomacy = ref(false)
 const store = useStore()
 const viewport = reactive({
   width: window.innerWidth,
@@ -132,6 +151,7 @@ const buildMode = useBuildMode({
 })
 
 const commands = useCommands({
+  store,
   selectedUnitIds,
   localPosition,
   screenToWorld,
@@ -218,5 +238,37 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+
+.diplomacy-toggle {
+  position: absolute;
+  top: 16px;
+  left: 392px;
+  z-index: 2500;
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  background: linear-gradient(145deg, rgba(24, 35, 29, 0.94), rgba(8, 15, 11, 0.92));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  color: #f5f8f5;
+  font: 13px/1.45 Arial, sans-serif;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.diplomacy-toggle:hover,
+.diplomacy-toggle.active {
+  border-color: rgba(143, 255, 161, 0.75);
+  background: rgba(143, 255, 161, 0.14);
+}
+
+@media (max-width: 700px) {
+  .diplomacy-toggle {
+    top: 8px;
+    left: auto;
+    right: 8px;
+  }
 }
 </style>
