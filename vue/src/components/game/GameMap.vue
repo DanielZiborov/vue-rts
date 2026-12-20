@@ -37,18 +37,19 @@
     />
 
     <GameUnit
-      v-for="unit in units"
-      :key="unit.id"
-      :unit-id="unit.id"
-      :group-id="unit.groupId"
-      :health="unit.health"
-      :max-health="unit.maxHealth"
-      :selected="selectedUnitIds.includes(unit.id)"
-      :x="worldToScreenX(unit.x, unit.y)"
-      :y="worldToScreenY(unit.x, unit.y)"
-      :direction="unit.direction || 0"
-      :style="{ zIndex: Math.round(worldToScreenY(unit.x, unit.y) + 12) }"
-      @select="$emit('selectUnit', unit.id, $event)"
+        v-for="unit in units"
+        :key="unit.id"
+        :unit-id="unit.id"
+        :group-id="unit.groupId"
+        :health="unit.health"
+        :max-health="unit.maxHealth"
+        :attack-range="unit.attackRange ?? 65"
+        :selected="selectedUnitIds.includes(unit.id)"
+        :x="worldToScreenX(unit.x, unit.y)"
+        :y="worldToScreenY(unit.x, unit.y)"
+        :direction="unit.direction || 0"
+        :style="{ zIndex: Math.round(worldToScreenY(unit.x, unit.y) + 12) }"
+        @select="$emit('selectUnit', unit.id, $event)"
     />
 
     <div
@@ -107,6 +108,7 @@ interface Unit {
   x: number
   y: number
   direction?: number
+  attackRange?: number
 }
 
 interface Props {

@@ -9,7 +9,11 @@
     <div class="unit-shadow" />
     <UnitHealthBar :health="health" :max-health="maxHealth" />
 
-    <UnitCube :group-id="groupId" :direction="direction || 0" />
+    <UnitCube
+        :group-id="groupId"
+        :direction="direction || 0"
+        :attack-range="attackRange ?? 65"
+    />
 
     <div v-if="selected" class="selection-circle" />
   </div>
@@ -33,6 +37,7 @@ interface Props {
   y: number
   selected: boolean
   direction?: number
+  attackRange?: number
 }
 
 const props = defineProps<Props>()

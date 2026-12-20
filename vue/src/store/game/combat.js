@@ -9,14 +9,18 @@ export const findTarget = (state, targetType, targetId) => {
   return collection.find(entity => entity.id === targetId)
 }
 
-export const getAttackRange = (targetType, target) => {
+
+export const getAttackRange = (unit, targetType, target) => {
+  const unitRange = unit?.attackRange ?? 65
+
   return targetType === 'building'
-    ? getBuildingCollisionRadius(target) + TILE_SIZE / 2
-    : 65
+    ? Math.max(unitRange, getBuildingCollisionRadius(target) + TILE_SIZE / 2)
+    : unitRange
 }
 
+
 export const getAttackPath = (state, unit, target, targetType) => {
-  return getPath(state, unit, target, new Set(), getAttackRange(targetType, target))
+  return getPath(state, unit, target, new Set(), getAttackRange(unit, targetType, target))
 }
 
 export const getCommandPath = (state, unit, command) => {
@@ -38,7 +42,9 @@ export const updateAttack = (state, unit, command, deltaTime, startNextCommand,)
   }
 
   const distance = collisionDistance(target, unit)
-  const attackRange = getAttackRange(command.targetType, target)
+
+  const attackRange = getAttackRange(unit, command.targetType, target)
+
 
   if (distance <= attackRange) {
     unit.path = []
