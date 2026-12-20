@@ -1,4 +1,5 @@
 import { setSelection } from './selection'
+import { syncActiveResources } from './resources'
 
 export const handleAssignGroup = (state, event) => {
   state.units.forEach(unit => {
@@ -8,6 +9,7 @@ export const handleAssignGroup = (state, event) => {
 
 export const handleSelectGroup = (state, event) => {
   state.activeGroup = event.groupId
+  syncActiveResources(state)
   setSelection(
     state,
     state.units

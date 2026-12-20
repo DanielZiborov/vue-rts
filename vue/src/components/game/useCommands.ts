@@ -3,6 +3,7 @@ interface CommandContext {
   localPosition: (event: MouseEvent) => { x: number, y: number } | null
   screenToWorld: (x: number, y: number) => { x: number, y: number }
   enqueue: (event: Record<string, unknown>) => void
+  onBuildingContextMenu?: (buildingId: number, event: MouseEvent) => boolean
 }
 
 export const useCommands = (context: CommandContext) => {
@@ -19,14 +20,27 @@ export const useCommands = (context: CommandContext) => {
       ? targetElement.closest<HTMLElement>('[data-entity-type]')
       : null
 
-    if (entityElement && context.selectedUnitIds.value.length > 0) {
-      context.enqueue({
-        type: 'attack',
-        unitIds: context.selectedUnitIds.value,
-        targetType: entityElement.dataset.entityType,
-        targetId: Number(entityElement.dataset.entityId),
-        append: event.shiftKey,
-      })
+    if (entityElement) {
+      const entityType = entityElement.dataset.entityType
+      const targetId = Number(entityElement.dataset.entityId)
+
+      if (
+        entityType === 'building' &&
+        context.onBuildingContextMenu?.(targetId, event)
+      ) {
+        return
+      }
+
+      if (context.selectedUnitIds.value.length > 0) {
+        context.enqueue({
+          type: entityType === 'building' ? 'buildingCommand' : 'attack',
+          unitIds: context.selectedUnitIds.value,
+          targetType: entityType,
+          targetId,
+          buildingId: entityType === 'building' ? targetId : undefined,
+          append: event.shiftKey,
+        })
+      }
     } else if (context.selectedUnitIds.value.length > 0) {
       const point = context.localPosition(event)
       if (point) {

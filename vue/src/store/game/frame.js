@@ -3,6 +3,7 @@ import { setSelection } from './selection'
 import { orderUnits, startNextCommand } from './commands'
 import { handlePause, handleScenario } from './pauseScenario'
 import { handleSpawn } from './spawn'
+import { handleBuildingCommand } from './gathering'
 import {
   handleBuild,
   handleBuildMode,
@@ -39,6 +40,9 @@ function applyEvent(state, event) {
         targetType: event.targetType,
         targetId: event.targetId,
       }, event.append)
+      break
+    case 'buildingCommand':
+      handleBuildingCommand(state, event)
       break
     case 'spawn':
       handleSpawn(state, event)

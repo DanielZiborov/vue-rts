@@ -1,6 +1,17 @@
 import { TILE_SIZE } from './terrain'
 import { isCellBlocked } from './occupancy'
-import { positionIntersectsBuilding } from './buildingCollision'
+import {
+  getBuildingScreenRect,
+  getUnitScreenRect,
+  positionIntersectsBuilding,
+  screenRectsOverlap,
+} from './buildingCollision'
+import {
+  SPAWN_COST,
+  formatCost,
+  formatMissingResources,
+  spendResources,
+} from './resources'
 import { createUnit } from './units'
 
 export const SPAWN_BUILDING_CLEARANCE = 24
@@ -29,6 +40,13 @@ export function findSpawnPosition(state, building) {
           continue
         }
 
+        const unitRect = getUnitScreenRect(position)
+
+        if (state.buildings.some(item =>
+          screenRectsOverlap(unitRect, getBuildingScreenRect(item)),
+        )) {
+          continue
+        }
         candidates.push({
           col,
           row,
@@ -54,13 +72,25 @@ export function findSpawnPosition(state, building) {
 export function handleSpawn(state, event) {
   const building = state.buildings.find(item =>
     item.id === event.buildingId &&
-    item.id === state.selectedBuildingId &&
-    item.groupId === state.activeGroup,
+    item.groupId === state.activeGroup &&
+    item.type === 'barracks',
   )
   if (!building) return
 
   const position = findSpawnPosition(state, building)
-  if (!position) return
+  if (!position) {
+    if (state.economy) state.economy.lastMessage = 'Нет свободного места для персонажа'
+    return
+  }
+
+  if (!spendResources(state, SPAWN_COST, building.groupId)) {
+    if (state.economy) {
+      state.economy.lastMessage =
+        `Группа ${building.groupId}: не хватает ` +
+        formatMissingResources(state, SPAWN_COST, building.groupId)
+    }
+    return
+  }
 
   state.units.push(createUnit(
     state.nextUnitId++,
@@ -68,4 +98,8 @@ export function handleSpawn(state, event) {
     position.x,
     position.y,
   ))
+  if (state.economy) {
+    state.economy.lastMessage =
+      `Создан персонаж группы ${building.groupId}. Списано: ${formatCost(SPAWN_COST)}`
+  }
 }
