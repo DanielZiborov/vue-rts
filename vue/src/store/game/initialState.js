@@ -2,7 +2,7 @@ import { TILE_SIZE, createTerrain } from './terrain'
 import { createUnit } from './units'
 import { createBuilding } from './buildings'
 
-export function createInitialState(scenario = 'skirmish') {
+export const createInitialState = (scenario = 'skirmish') => {
   const state = {
     terrain: createTerrain(),
     buildings: [],
@@ -16,7 +16,20 @@ export function createInitialState(scenario = 'skirmish') {
     scenario,
     result: null,
     nextUnitId: 1,
-    nextBuildingId: 1,
+    nextBuildingId: 1
+  }
+
+  if (scenario === 'crossfire') {
+    state.buildings.push(createBuilding(state.nextBuildingId++, 1, 'barracks', -8, 0))
+    state.buildings.push(createBuilding(state.nextBuildingId++, 2, 'barracks', 8, 0))
+    state.buildings.push(createBuilding(state.nextBuildingId++, 3, 'barracks', 0, 12))
+    state.units.push(createUnit(state.nextUnitId++, 1, -8 * TILE_SIZE, -5 * TILE_SIZE))
+    state.units.push(createUnit(state.nextUnitId++, 1, -7 * TILE_SIZE, -5 * TILE_SIZE))
+    state.units.push(createUnit(state.nextUnitId++, 2, 8 * TILE_SIZE, 5 * TILE_SIZE))
+    state.units.push(createUnit(state.nextUnitId++, 2, 7 * TILE_SIZE, 5 * TILE_SIZE))
+    state.units.push(createUnit(state.nextUnitId++, 3, -2 * TILE_SIZE, 12 * TILE_SIZE))
+    state.units.push(createUnit(state.nextUnitId++, 3, 2 * TILE_SIZE, 13 * TILE_SIZE))
+    return state
   }
 
   const battleRows = [-3, 0, 3]

@@ -2,6 +2,7 @@ import { TILE_SIZE } from './terrain'
 import { collisionDistance } from './collision'
 import { getBuildingCollisionRadius } from './buildingCollision'
 import { getPath } from './pathfinding'
+import { areAtWar } from './nations'
 
 export const findTarget = (state, targetType, targetId) => {
   const collection = targetType === 'building' ? state.buildings : state.units
@@ -32,7 +33,11 @@ export const getCommandPath = (state, unit, command) => {
 export const updateAttack = (state, unit, command, deltaTime, startNextCommand,) => {
   const target = findTarget(state, command.targetType, command.targetId)
 
-  if (!target || target.groupId === unit.groupId) {
+  if (
+    !target ||
+    target.groupId === unit.groupId ||
+    !areAtWar(state, unit.groupId, target.groupId)
+  ) {
     startNextCommand(state, unit)
     return true
   }

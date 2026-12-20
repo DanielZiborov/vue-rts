@@ -1,4 +1,20 @@
+import { areAtWar } from '@/store/game/nations'
+
+interface GameEntity {
+  id: number
+  groupId: number
+}
+
+
 interface CommandContext {
+  store: {
+    state: {
+      game: {
+        units: GameEntity[]
+        buildings: GameEntity[]
+      }
+    }
+  }
   selectedUnitIds: { value: number[] }
   localPosition: (event: MouseEvent) => { x: number, y: number } | null
   screenToWorld: (x: number, y: number) => { x: number, y: number }
@@ -11,7 +27,7 @@ export const useCommands = (context: CommandContext) => {
     const targetElement = event.target
     if (
       targetElement instanceof Element &&
-      targetElement.closest('.game-controls, .game-result')
+      targetElement.closest('.game-controls, .game-result, .diplomacy-window, .diplomacy-toggle')
     ) {
       return
     }
@@ -32,6 +48,22 @@ export const useCommands = (context: CommandContext) => {
       }
 
       if (context.selectedUnitIds.value.length > 0) {
+        if (entityType === 'unit') {
+          const game = context.store.state.game
+          const target = game.units.find(entity => entity.id === targetId)
+          const selectedUnits = game.units.filter(unit =>
+            context.selectedUnitIds.value.includes(unit.id)
+          )
+
+          if (
+            !target ||
+            selectedUnits.length === 0 ||
+            !selectedUnits.every(unit => areAtWar(game, unit.groupId, target.groupId))
+          ) {
+            return
+          }
+        }
+
         context.enqueue({
           type: entityType === 'building' ? 'buildingCommand' : 'attack',
           unitIds: context.selectedUnitIds.value,
