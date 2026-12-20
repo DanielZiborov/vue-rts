@@ -1,4 +1,6 @@
 // [Mironov] Сохранение и загрузка игры в несколько слотов.
+import { captureActiveEvents, restoreActiveEvents } from './activeEvents'
+
 const STORAGE_KEY = 'rts_save_slots_v1'
 
 export const SAVE_SLOTS = [1, 2, 3, 4, 5]
@@ -34,6 +36,8 @@ export function saveGameToSlot(store, slot, meta = {}) {
     savedAt: Date.now(),
     scenario: store.state.game?.scenario || '',
     state: JSON.parse(JSON.stringify(store.state.game)),
+    // [Mironov] Активные события сохраняются вместе с состоянием.
+    activeEvents: captureActiveEvents(store),
   }
 
   const list = readAll()
@@ -51,6 +55,8 @@ export function loadGameFromSlot(store, slot) {
 
   const restored = JSON.parse(JSON.stringify(entry.state))
   Object.assign(store.state.game, restored)
+  // [Mironov] Восстанавливаем активные события поверх состояния.
+  restoreActiveEvents(store, entry.activeEvents)
   return true
 }
 
