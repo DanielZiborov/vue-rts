@@ -23,6 +23,12 @@
         @select-building="selection.selectBuilding"
       />
 
+      <FogLayer
+        :world-to-screen-x="worldToScreenX"
+        :world-to-screen-y="worldToScreenY"
+        :tile-size="TILE_SIZE"
+      />
+
       <GameSelectionBox
         v-if="selection.selectionBox.value"
         :start="selection.dragStart.value"
@@ -48,6 +54,7 @@ import GameControls from './GameControls.vue'
 import GameMap from './GameMap.vue'
 import GameResult from './GameResult.vue'
 import GameSelectionBox from './GameSelectionBox.vue'
+import FogLayer from './FogLayer.vue'
 import { useGameState } from './useGameState'
 import { useGameLoop } from './useGameLoop'
 import { useSelection } from './useSelection'
