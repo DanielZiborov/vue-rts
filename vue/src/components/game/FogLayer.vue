@@ -25,7 +25,7 @@
 import { computed } from 'vue'
 import { useStore } from 'vuex'
 import { useFog } from '@/composables/useFog'
-import { FOG_FLAGS, fogStats } from '@/store/game/fog'
+import { fogStats, getFlag } from '@/store/game/fog'
 
 interface Props {
   worldToScreenX: (x: number, y: number) => number
@@ -42,13 +42,14 @@ const hiddenCells = computed(() => {
   const fog = state.fog
   if (!fog) return []
 
-  // Зависимость от версии пересчёта.
+  // Зависимость от версии пересчёта и активной группы.
   void fog.version
+  void state.activeGroup
 
   return (state.terrain || [])
     .map((tile: { id: string, col: number, row: number, x: number, y: number }) => {
-      const flag = fog.flags[`${tile.col}:${tile.row}`] || FOG_FLAGS.UNKNOWN
-      if (flag === FOG_FLAGS.VISIBLE) return null
+      const flag = getFlag(state, tile.col, tile.row)
+      if (flag === 'visible') return null
       return { ...tile, flag }
     })
     .filter((cell: unknown) => cell !== null) as Array<{
@@ -65,6 +66,7 @@ const stats = computed(() => {
   const state = store.state.game
   if (!state.fog) return { unknown: 0, memory: 0, visible: 0 }
   void state.fog.version
+  void state.activeGroup
   return fogStats(state)
 })
 </script>

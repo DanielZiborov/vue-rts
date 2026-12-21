@@ -11,8 +11,8 @@
     <div class="world" :style="worldStyle">
       <GameMap
         :tiles="tiles"
-        :buildings="buildings"
-        :units="units"
+        :buildings="visibleBuildings"
+        :units="visibleUnits"
         :selected-unit-ids="selectedUnitIds"
         :selected-building-id="selectedBuildingId"
         :target-position="targetPosition"

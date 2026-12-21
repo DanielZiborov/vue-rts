@@ -1,4 +1,5 @@
 import { findUnit } from './units'
+import { recomputeFog } from './fog'
 
 export function setSelection(
   state,
@@ -15,7 +16,10 @@ export function setSelection(
 
   if (buildingId !== null) {
     const building = state.buildings.find(item => item.id === buildingId)
-    if (building) state.activeGroup = building.groupId
+    if (building) {
+      state.activeGroup = building.groupId
+      recomputeFog(state)
+    }
   }
 
   const selectedUnit = findUnit(state, state.selectedUnitIds[0])
