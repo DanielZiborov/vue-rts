@@ -33,30 +33,36 @@
 import { computed } from 'vue'
 import { useStore } from 'vuex'
 import {
-  CARRY_CAPACITY,
   CONVERT_WORKER_COST,
+  applyWorkerProfile,
   createWorker,
   orderWorkerToNode,
 } from '@/store/game/gathering'
 import {
   RESOURCE_TYPES,
   WORKER_COST,
-  createStorageRecord,
   ensureEconomyState,
   spendResources,
 } from '@/store/game/resources'
+import { nationName } from '@/store/game/nations'
 
 const store = useStore()
 const workerCost = WORKER_COST
 const convertCost = CONVERT_WORKER_COST
 
+const activeGroup = computed(() => store.state.game.activeGroup || 1)
+
 const workers = computed(() =>
-  (store.state.game.units || []).filter(unit => unit.worker),
+  (store.state.game.units || []).filter(
+    unit => unit.worker && unit.groupId === activeGroup.value,
+  ),
 )
 
 const selectedUnits = computed(() => {
   const ids = store.state.game.selectedUnitIds || []
-  return (store.state.game.units || []).filter(unit => ids.includes(unit.id))
+  return (store.state.game.units || []).filter(
+    unit => ids.includes(unit.id) && unit.groupId === activeGroup.value,
+  )
 })
 
 const canConvert = computed(() =>
@@ -95,47 +101,40 @@ function hireWorker() {
   const state = store.state.game
   ensureEconomyState(state)
   if (!spendResources(state, workerCost, state.activeGroup)) {
-    setMessage(`Группа ${state.activeGroup}: недостаточно золота для найма рабочего`)
+    setMessage(`${nationName(state.activeGroup)}: недостаточно золота для найма рабочего`)
     return
   }
 
-  const storage =
-    (state.buildings || []).find(
-      building => building.type === 'storage' && building.groupId === state.activeGroup,
-    ) ||
-    (state.buildings || []).find(building => building.type === 'storage')
+  const storage = (state.buildings || []).find(
+    building => building.type === 'storage' && building.groupId === state.activeGroup,
+  )
 
   const x = storage ? storage.x + 60 : 0
   const y = storage ? storage.y + 50 : 0
   createWorker(state, state.activeGroup, x, y)
-  setMessage(`Группа ${state.activeGroup}: нанят рабочий — укажите объект добычи правой кнопкой`)
+  setMessage(`${nationName(state.activeGroup)}: нанят рабочий — укажите объект добычи правой кнопкой`)
 }
 
 function convertSelected() {
   const state = store.state.game
   ensureEconomyState(state)
-  const candidates = selectedUnits.value.filter(unit => !unit.worker)
+  const candidates = selectedUnits.value.filter(
+    unit => !unit.worker && unit.groupId === state.activeGroup,
+  )
   let converted = 0
 
   for (const unit of candidates) {
     if (!spendResources(state, convertCost, state.activeGroup)) {
-      setMessage(`Группа ${state.activeGroup}: недостаточно золота — ${convertCost.gold} за рабочего`)
+      setMessage(`${nationName(state.activeGroup)}: недостаточно золота — ${convertCost.gold} за рабочего`)
       break
     }
 
-    unit.worker = true
-    unit.role = 'worker'
-    unit.workerState = 'idle'
-    unit.cargo = unit.cargo || createStorageRecord(0)
-    unit.carryCapacity = unit.carryCapacity || CARRY_CAPACITY
-    unit.gatherNodeId = unit.gatherNodeId || null
-    unit.gatherSlot = unit.gatherSlot ?? null
-    unit.deliverStorageId = unit.deliverStorageId || null
+    applyWorkerProfile(unit, 'idle')
     converted++
   }
 
   if (converted > 0) {
-    setMessage(`Группа ${state.activeGroup}: рабочих из выбранных — ${converted}`)
+    setMessage(`${nationName(state.activeGroup)}: рабочих из выбранных — ${converted}`)
   }
 }
 

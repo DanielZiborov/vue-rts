@@ -8,7 +8,7 @@
       @contextmenu.prevent
     >
       <header class="market-popup__header">
-        <strong>Рынок · группа {{ tradeGroup }}</strong>
+        <strong>Рынок · {{ tradeNationName }}</strong>
         <button
           type="button"
           class="market-popup__close"
@@ -78,6 +78,7 @@ import {
   RESOURCE_TYPES,
   getGroupResources,
 } from '@/store/game/resources'
+import { nationName } from '@/store/game/nations'
 
 const props = defineProps({
   x: { type: Number, default: 0 },
@@ -97,6 +98,7 @@ const amount = ref(10)
 const commission = computed(() => store.state.game.economy?.commission ?? 0.1)
 const commissionPercent = computed(() => Math.round(commission.value * 100))
 const tradeGroup = computed(() => props.groupId ?? store.state.game.activeGroup ?? 1)
+const tradeNationName = computed(() => nationName(tradeGroup.value))
 
 const preview = computed(() =>
   priceFor(giveType.value, getType.value, amount.value) * (1 - commission.value),

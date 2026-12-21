@@ -3,12 +3,14 @@
     <strong>Армия</strong>
     <div class="controls-row">
       <button
+        v-for="option in options"
+        :key="option.role"
         type="button"
-        :disabled="!barracks || !affordable"
-        :title="buttonTitle"
-        @click="buyUnit"
+        :disabled="!barracks || !option.affordable"
+        :title="buttonTitle(option)"
+        @click="buyUnit(option.role)"
       >
-        <span>Купить юнита</span>
+        <span>{{ option.label }}</span>
         <span class="unit-cost">
           <span v-for="item in cost" :key="item.key">{{ item.icon }}{{ item.amount }}</span>
         </span>
@@ -28,11 +30,20 @@ import {
   costItems,
   formatMissingResources,
 } from '@/store/game/resources'
+import { UNIT_ROLES } from '@/store/game/units'
 
 const store = useStore()
 const cost = costItems(SPAWN_COST)
 const affordable = computed(() => canAfford(store.state.game, SPAWN_COST))
 const missing = computed(() => formatMissingResources(store.state.game, SPAWN_COST))
+
+const options = computed(() =>
+  ['melee', 'ranged'].map(role => ({
+    role,
+    label: `Купить: ${UNIT_ROLES[role].roleName.toLowerCase()}`,
+    affordable: affordable.value,
+  })),
+)
 
 const barracks = computed(() => {
   const state = store.state.game
@@ -52,18 +63,19 @@ const barracks = computed(() => {
   ) || null
 })
 
-const buttonTitle = computed(() => {
+const buttonTitle = (option) => {
   if (!barracks.value) return 'Сначала постройте казарму'
-  if (!affordable.value) return `Не хватает: ${missing.value}`
+  if (!option.affordable) return `Не хватает: ${missing.value}`
   return ''
-})
+}
 
-function buyUnit() {
+function buyUnit(role) {
   if (!barracks.value || !affordable.value) return
 
   store.commit('events/enqueue', {
     type: 'spawn',
     buildingId: barracks.value.id,
+    role,
   })
 }
 </script>

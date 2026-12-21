@@ -1,18 +1,15 @@
 <template>
   <div class="controls-section groups-section">
     <div class="controls-row groups">
-      <button
-        v-for="group in groups"
-        :key="group"
-        type="button"
-        :class="{ active: group === activeGroup }"
-        @click="selectGroup(group)"
-      >
-        Группа {{ group }}
-      </button>
+      <label for="active-nation">Нация</label>
+      <select id="active-nation" :value="activeGroup" @change="selectGroup">
+        <option v-for="nation in nations" :key="nation.id" :value="nation.id">
+          {{ nation.name }}
+        </option>
+      </select>
     </div>
     <small>
-      Группа {{ activeGroup }}: {{ groupUnits.length }} персонаж(а) · суммарно HP
+      {{ activeNationName }}: {{ groupUnits.length }} персонаж(а) · суммарно HP
       {{ totalHealth }}
     </small>
   </div>
@@ -21,6 +18,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useStore } from 'vuex'
+import { NATIONS, nationName } from '@/store/game/nations'
 
 interface Unit {
   id: number
@@ -29,8 +27,9 @@ interface Unit {
 }
 
 const store = useStore()
-const groups = [1, 2, 3]
+const nations = Object.values(NATIONS)
 const activeGroup = computed(() => store.state.game.activeGroup as number)
+const activeNationName = computed(() => nationName(activeGroup.value))
 const units = computed(() => store.state.game.units as Unit[])
 
 const groupUnits = computed(() =>
@@ -41,13 +40,19 @@ const totalHealth = computed(() =>
   Math.ceil(groupUnits.value.reduce((sum, unit) => sum + unit.health, 0)),
 )
 
-const selectGroup = (groupId: number) => {
-  store.commit('events/enqueue', { type: 'selectGroup', groupId })
+const selectGroup = (event: Event) => {
+  const target = event.target
+  if (!(target instanceof HTMLSelectElement))
+    return
+  store.commit('events/enqueue', {
+    type: 'selectGroup',
+    groupId: Number(target.value),
+  })
 }
 </script>
 
 <style scoped lang="scss">
-.groups button {
+.groups select {
   flex: 1;
 }
 

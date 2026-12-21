@@ -12,14 +12,21 @@
     </div>
 
     <div class="palette-group">
+      <strong>Нация</strong>
+      <select v-model.number="state.nationId">
+        <option v-for="nation in nations" :key="nation.id" :value="nation.id">
+          {{ nation.name }}
+        </option>
+      </select>
+    </div>
+
+    <div class="palette-group">
       <strong>Персонажи</strong>
       <button
-        v-for="tool in unitTools"
-        :key="tool.value"
         type="button"
-        :class="{ active: state.tool === tool.value }"
-        @click="selectTool(tool.value)"
-      >{{ tool.label }}</button>
+        :class="{ active: state.tool === 'unit' }"
+        @click="selectTool('unit')"
+      >Персонаж</button>
       <select v-model="state.unitRole">
         <option v-for="role in unitRoles" :key="role.value" :value="role.value">
           {{ role.label }}
@@ -30,12 +37,10 @@
     <div class="palette-group">
       <strong>Здания</strong>
       <button
-        v-for="tool in buildingTools"
-        :key="tool.value"
         type="button"
-        :class="{ active: state.tool === tool.value }"
-        @click="selectTool(tool.value)"
-      >{{ tool.label }}</button>
+        :class="{ active: state.tool === 'building' }"
+        @click="selectTool('building')"
+      >Здание</button>
       <select v-model="state.buildingType">
         <option v-for="type in buildingTypes" :key="type.value" :value="type.value">
           {{ type.label }}
@@ -57,18 +62,18 @@
     <div class="palette-group resources-setup">
       <strong>Начальные ресурсы</strong>
       <div
-        v-for="side in resourceSides"
-        :key="side.id"
+        v-for="nation in nations"
+        :key="nation.id"
         class="resource-side"
       >
-        <span class="side" :class="`side--${side.id}`">{{ side.label }}</span>
-        <label v-for="type in resourceTypes" :key="`${side.id}-${type}`">
+        <span class="side" :class="`side--${nation.id}`">{{ nation.name }}</span>
+        <label v-for="type in resourceTypes" :key="`${nation.id}-${type}`">
           {{ type }}
           <input
             type="number"
             min="0"
-            :value="state.resources[side.id][type]"
-            @input="setResource(side.id, type, $event.target.value)"
+            :value="state.resources[nation.id][type]"
+            @input="setResource(nation.id, type, $event.target.value)"
           >
         </label>
       </div>
@@ -80,6 +85,9 @@
 
 <script setup>
 import { useMapEditor } from '@/composables/useMapEditor'
+import { UNIT_ROLES } from '@/store/game/units'
+import { NATIONS } from '@/store/game/nations'
+import { RESOURCE_TYPES } from '@/store/game/resources'
 
 const { state, setResource } = useMapEditor()
 
@@ -87,30 +95,17 @@ const selectTool = (tool) => (state.tool = tool)
 
 const resourceTypes = ['wood', 'stone', 'ore', 'gold']
 
-const resourceSides = [
-  { id: 1, label: 'Свои' },
-  { id: 2, label: 'Враг' }
-]
+const nations = Object.values(NATIONS)
 
 const terrainTools = [
   { value: 'land', label: 'Трава' },
   { value: 'water', label: 'Вода' }
 ]
 
-const unitTools = [
-  { value: 'unit-ally', label: 'Свой персонаж' },
-  { value: 'unit-enemy', label: 'Враг' }
-]
-
-const unitRoles = [
-  { value: 'melee', label: 'Ближний бой' },
-  { value: 'ranged', label: 'Дальний бой' }
-]
-
-const buildingTools = [
-  { value: 'building-ally', label: 'Своё здание' },
-  { value: 'building-enemy', label: 'Вражеское' }
-]
+const unitRoles = ['melee', 'ranged', 'worker'].map(value => ({
+  value,
+  label: UNIT_ROLES[value].roleName
+}))
 
 const buildingTypes = [
   { value: 'barracks', label: 'Казарма' },
@@ -120,10 +115,10 @@ const buildingTypes = [
 ]
 
 const resourceTools = [
-  { value: 'resource-forest', label: '🌲 Лес' },
-  { value: 'resource-stone', label: '🪨 Камень' },
-  { value: 'resource-ore', label: '⛏️ Руда' },
-  { value: 'resource-gold', label: '🪙 Золото' }
+  { value: 'resource-forest', label: `${RESOURCE_TYPES.wood.icon} Лес` },
+  { value: 'resource-stone', label: `${RESOURCE_TYPES.stone.icon} Камень` },
+  { value: 'resource-ore', label: `${RESOURCE_TYPES.ore.icon} Руда` },
+  { value: 'resource-gold', label: `${RESOURCE_TYPES.gold.icon} Золото` }
 ]
 </script>
 
@@ -205,5 +200,9 @@ const resourceTools = [
 
 .side--2 {
   background: rgba(255, 91, 84, 0.35);
+}
+
+.side--3 {
+  background: rgba(242, 201, 76, 0.35);
 }
 </style>

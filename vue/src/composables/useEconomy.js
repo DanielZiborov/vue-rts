@@ -4,37 +4,28 @@ import {
   getGroupResources,
   seedEconomy,
 } from '@/store/game/resources'
-
-let loopStarted = false
-
-function startEconomyLoop(store) {
-  if (loopStarted || typeof window === 'undefined') return
-  loopStarted = true
-
-  const tick = () => {
-    const state = store.state.game
-    if (state) {
-      ensureEconomyState(state)
-      if (state.economy.seededScenario !== state.scenario) {
-        seedEconomy(state, state.scenario)
-      }
-    }
-    requestAnimationFrame(tick)
-  }
-
-  requestAnimationFrame(tick)
-}
+import { ensureFog, recomputeFog } from '@/store/game/fog'
 
 export function useEconomy(store) {
   const state = () => store.state.game
 
   ensureEconomyState(state())
   seedEconomy(state(), state().scenario)
-  startEconomyLoop(store)
+  if (state()) {
+    ensureFog(state())
+    recomputeFog(state())
+  }
 
   watch(
     () => store.state.game.scenario,
-    (scenario) => seedEconomy(store.state.game, scenario),
+    (scenario) => {
+      const game = store.state.game
+      if (!game) return
+      ensureEconomyState(game)
+      seedEconomy(game, scenario)
+      ensureFog(game)
+      recomputeFog(game)
+    },
   )
 
   const resources = computed(() => {

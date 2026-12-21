@@ -7,6 +7,7 @@ import {
   formatMissingResources,
   spendResources,
 } from './resources'
+import { nationName } from './nations'
 
 export function handleBuildMode(state, event) {
   state.buildMode = event.buildingType
@@ -29,7 +30,7 @@ export function handleBuild(state, event) {
   if (cost && !spendResources(state, cost, event.groupId)) {
     if (state.economy) {
       state.economy.lastMessage =
-        `Группа ${event.groupId}: не хватает ` +
+        `${nationName(event.groupId)}: не хватает ` +
         formatMissingResources(state, cost, event.groupId)
     }
     return
@@ -47,13 +48,19 @@ export function handleBuild(state, event) {
   state.buildMode = null
   if (state.economy) {
     state.economy.lastMessage = cost
-      ? `Построено: ${definition.name} (группа ${event.groupId}). Списано: ${formatCost(cost)}`
-      : `Построено: ${definition.name} (группа ${event.groupId})`
+      ? `Построено: ${definition.name} (${nationName(event.groupId)}). Списано: ${formatCost(cost)}`
+      : `Построено: ${definition.name} (${nationName(event.groupId)})`
   }
 }
 
 export function handleSelfDestruct(state, event) {
-  const selectedIds = new Set(event.unitIds)
+  const activeGroup = state.activeGroup || 1
+  const selectedIds = new Set(
+    (event.unitIds || []).filter((unitId) => {
+      const unit = (state.units || []).find(item => item.id === unitId)
+      return unit && unit.groupId === activeGroup
+    }),
+  )
 
   state.units = state.units.filter(unit => !selectedIds.has(unit.id))
   state.selectedUnitIds = state.selectedUnitIds.filter(

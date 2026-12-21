@@ -110,6 +110,10 @@ const removeCell = (cell) => removeAt(cell.col, cell.row)
   box-shadow: inset 0 0 0 2px #ff5b54;
 }
 
+.editor-cell--group-3 {
+  box-shadow: inset 0 0 0 2px #f2c94c;
+}
+
 .editor-cell--group-0 {
   box-shadow: inset 0 0 0 2px #e0b64a;
 }

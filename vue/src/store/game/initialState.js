@@ -16,7 +16,17 @@ export const createInitialState = (scenario = 'skirmish') => {
     scenario,
     result: null,
     nextUnitId: 1,
-    nextBuildingId: 1
+    nextBuildingId: 1,
+    economy: null,
+    fog: null,
+    nations: null,
+    sessionStats: null,
+    victory: { mode: 'destroy_all', goldTarget: 500 },
+    customScenario: false,
+    startingResources: null,
+    mapSize: null,
+    resources: null,
+    revision: 0,
   }
 
   if (scenario === 'crossfire') {
@@ -36,6 +46,7 @@ export const createInitialState = (scenario = 'skirmish') => {
 
   state.buildings.push(createBuilding(state.nextBuildingId++, 1, 'barracks', -12, 1))
   state.buildings.push(createBuilding(state.nextBuildingId++, 2, 'barracks', 11, -2))
+  state.buildings.push(createBuilding(state.nextBuildingId++, 3, 'barracks', 0, 14))
 
   battleRows.forEach((row) => {
     state.units.push(createUnit(
@@ -52,5 +63,21 @@ export const createInitialState = (scenario = 'skirmish') => {
     ))
   })
 
+  state.units.push(createUnit(state.nextUnitId++, 3, -3 * TILE_SIZE, 11 * TILE_SIZE))
+  state.units.push(createUnit(state.nextUnitId++, 3, 0, 11 * TILE_SIZE))
+  state.units.push(createUnit(state.nextUnitId++, 3, 2 * TILE_SIZE, 11 * TILE_SIZE))
+
+  return state
+}
+
+export const replaceGameState = (state, nextState) => {
+  const revision = (state.revision || 0) + 1
+
+  Object.keys(state).forEach((key) => {
+    if (!(key in nextState)) delete state[key]
+  })
+
+  Object.assign(state, nextState)
+  state.revision = revision
   return state
 }

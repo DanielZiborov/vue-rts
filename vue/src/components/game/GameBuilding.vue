@@ -31,6 +31,7 @@ import {
   getGroupStyle,
 } from './useGroupAppearance'
 import { RESOURCE_TYPES } from '@/store/game/resources'
+import { nationName } from '@/store/game/nations'
 
 interface Props {
   buildingId: number
@@ -72,7 +73,7 @@ const buildingStyle = computed(() => ({
 const groupStyle = computed(() => getGroupStyle(props.groupId))
 
 const buildingTitle = computed(() => {
-  const base = `${props.name} · группа ${props.groupId}`
+  const base = `${props.name} · ${nationName(props.groupId)}`
   if (kind.value === 'market') return base
   if (kind.value === 'storage') {
     const stored = currentBuilding.value?.stored

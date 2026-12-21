@@ -7,12 +7,13 @@ import {
   positionIntersectsBuilding,
   screenRectsOverlap,
 } from './buildingCollision'
+import { resetSessionStats } from './stats'
 
 export const RESOURCE_TYPES = {
-  wood: { name: 'Дерево', icon: '🌲', color: '#8a6a3b' },
-  stone: { name: 'Камень', icon: '🪨', color: '#9aa0a6' },
-  ore: { name: 'Руда', icon: '⛏️', color: '#b4703e' },
-  gold: { name: 'Золото', icon: '🪙', color: '#e3bd4d' },
+  wood: { name: 'Дерево', icon: '🌲' },
+  stone: { name: 'Камень', icon: '⛰️' },
+  ore: { name: 'Руда', icon: '⛏️' },
+  gold: { name: 'Золото', icon: '💰' },
 }
 
 export const RESOURCE_NODE_DEFS = {
@@ -116,7 +117,7 @@ export function ensureEconomyState(state) {
     }
   }
 
-  // Совместимость со старым одиночным запасом: раскладываем его по группам.
+  // Совместимость со старым одиночным запасом: раскладываем его по нациям.
   if (state.resources && typeof state.resources === 'object') {
     const legacyKeys = RESOURCE_KEYS.filter(
       key => typeof state.resources[key] === 'number',
@@ -294,6 +295,21 @@ export function seedEconomy(state, scenario) {
 
   economy.seededScenario = scenario
   economy.marketId = null
+  economy.lastMessage = ''
+
+  if (state.customScenario) {
+    const starting = state.startingResources || {}
+    if (!state.groupResources || !Object.keys(state.groupResources).length) {
+      state.groupResources = {}
+      Object.entries(starting).forEach(([groupId, pile]) => {
+        state.groupResources[groupId] = { ...pile }
+      })
+    }
+    syncActiveResources(state)
+    resetSessionStats(state)
+    return state.resources
+  }
+
   state.groupResources = {
     1: createStockpile(),
     2: createStockpile(),
@@ -312,9 +328,12 @@ export function seedEconomy(state, scenario) {
 
   placeStructure(state, 1, 'storage', -9, 9)
   placeStructure(state, 2, 'storage', 8, -10)
+  placeStructure(state, 3, 'storage', -7, 16)
   placeStructure(state, 1, 'market', -21, -6)
   placeStructure(state, 2, 'market', 19, 4)
+  placeStructure(state, 3, 'market', 11, 14)
 
+  resetSessionStats(state)
   return state.resources
 }
 

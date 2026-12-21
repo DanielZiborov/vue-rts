@@ -1,12 +1,21 @@
 import { computed, reactive } from 'vue'
+import { UNIT_ROLES } from '@/store/game/units'
+import { RESOURCE_TYPES } from '@/store/game/resources'
+import { NATIONS } from '@/store/game/nations'
 
 const DEFAULT_RESOURCES = () => ({ wood: 100, stone: 60, ore: 30, gold: 80 })
 
+const createNationResources = (source = {}) =>
+  Object.keys(NATIONS).reduce((result, id) => {
+    result[id] = { ...DEFAULT_RESOURCES(), ...(source?.[id] || {}) }
+    return result
+  }, {})
+
 export const RESOURCE_ICONS = {
-  forest: '🌲',
-  stone: '🪨',
-  ore: '⛏️',
-  gold: '🪙',
+  forest: RESOURCE_TYPES.wood.icon,
+  stone: RESOURCE_TYPES.stone.icon,
+  ore: RESOURCE_TYPES.ore.icon,
+  gold: RESOURCE_TYPES.gold.icon,
   storage: '📦',
   market: '🏪',
   barracks: '🏰',
@@ -31,13 +40,14 @@ const state = reactive({
   initialized: false,
   grid: [],
   tool: 'land',
+  nationId: 1,
   buildingType: 'barracks',
   unitRole: 'melee',
   units: [],
   buildings: [],
   nextUnitId: 1,
   nextBuildingId: 1,
-  resources: { 1: DEFAULT_RESOURCES(), 2: DEFAULT_RESOURCES() },
+  resources: createNationResources(),
   victory: { mode: 'destroy_all', goldTarget: 500 },
   name: 'Новый сценарий'
 })
@@ -61,13 +71,6 @@ export const cellToWorld = (col, row, size) => {
     col: Math.round(-span / 2 + col * step),
     row: Math.round(-span / 2 + row * step)
   }
-}
-
-const GROUP_BY_TOOL = {
-  'unit-ally': 1,
-  'unit-enemy': 2,
-  'building-ally': 1,
-  'building-enemy': 2
 }
 
 export const useMapEditor = () => {
@@ -122,11 +125,13 @@ export const useMapEditor = () => {
       return
     }
 
-    const groupId = GROUP_BY_TOOL[tool]
-    if (groupId) {
-      tool.startsWith('unit-')
-        ? addUnit(col, row, groupId, state.unitRole)
-        : addBuilding(col, row, groupId, state.buildingType, false)
+    if (tool === 'unit') {
+      addUnit(col, row, state.nationId, state.unitRole)
+      return
+    }
+
+    if (tool === 'building') {
+      addBuilding(col, row, state.nationId, state.buildingType, false)
       return
     }
 
@@ -149,10 +154,10 @@ export const useMapEditor = () => {
     grid: state.grid.map(row => row.slice()),
     units: state.units.map(u => ({ ...u })),
     buildings: state.buildings.map(b => ({ ...b })),
-    resources: {
-      1: { ...state.resources[1] },
-      2: { ...state.resources[2] }
-    },
+    resources: Object.keys(NATIONS).reduce((result, id) => {
+      result[id] = { ...state.resources[id] }
+      return result
+    }, {}),
     victory: { ...state.victory }
   })
 
@@ -176,10 +181,7 @@ export const useMapEditor = () => {
 
     state.nextUnitId = 1 + maxId(state.units)
     state.nextBuildingId = 1 + maxId(state.buildings)
-    state.resources = {
-      1: { ...DEFAULT_RESOURCES(), ...(scenario.resources?.[1] || {}) },
-      2: { ...DEFAULT_RESOURCES(), ...(scenario.resources?.[2] || {}) }
-    }
+    state.resources = createNationResources(scenario.resources)
     state.victory = { mode: 'destroy_all', goldTarget: 500, ...(scenario.victory || {}) }
     state.name = scenario.name || 'Сценарий'
     state.initialized = true
@@ -200,7 +202,7 @@ export const useMapEditor = () => {
           entity = {
             kind: 'unit',
             icon: UNIT_ICONS[unit.role] || '⚔️',
-            label: unit.role === 'ranged' ? 'Стрелок' : 'Мечник',
+            label: UNIT_ROLES[unit.role]?.roleName || UNIT_ROLES.melee.roleName,
             groupId: unit.groupId
           }
         } else if (building) {

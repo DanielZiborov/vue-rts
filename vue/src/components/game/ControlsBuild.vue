@@ -43,6 +43,7 @@ const BUILD_OPTIONS = [
   { type: 'barracks', label: 'Казарма 2×2' },
   { type: 'outpost', label: 'Пост 3×3' },
   { type: 'storage', label: 'Склад 2×2' },
+  { type: 'market', label: 'Рынок 3×3' },
 ] as const
 
 const buildOptions = computed(() =>

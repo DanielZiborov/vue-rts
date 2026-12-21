@@ -1,4 +1,4 @@
-import { createUnit, findUnit } from './units'
+import { applyUnitRole, createUnit, findUnit } from './units'
 import { orderUnits } from './commands'
 import {
   RESOURCE_KEYS,
@@ -9,6 +9,7 @@ import {
   findNearest,
   storageFreeSpace,
 } from './resources'
+import { nationName } from './nations'
 
 export const GATHER_RATE = 1
 export const CARRY_CAPACITY = 10
@@ -20,17 +21,25 @@ export const GATHER_RADIUS = 82
 
 const EPSILON = 1e-6
 
+export function applyWorkerProfile(unit, workerState = 'idle') {
+  if (!unit) return unit
+
+  applyUnitRole(unit, 'worker')
+  unit.worker = true
+  unit.workerState = workerState
+  ensureCargo(unit)
+  if (!Number.isFinite(unit.carryCapacity)) unit.carryCapacity = CARRY_CAPACITY
+  if (unit.gatherNodeId === undefined) unit.gatherNodeId = null
+  if (unit.gatherSlot === undefined) unit.gatherSlot = null
+  if (unit.deliverStorageId === undefined) unit.deliverStorageId = null
+  unit.speed = WORKER_SPEED
+  stopCommands(unit)
+  return unit
+}
+
 export function createWorker(state, groupId, x, y) {
-  const worker = createUnit(state.nextUnitId++, groupId, x, y)
-  worker.worker = true
-  worker.role = 'worker'
-  worker.workerState = 'seek'
-  worker.cargo = createStorageRecord(0)
-  worker.carryCapacity = CARRY_CAPACITY
-  worker.gatherNodeId = null
-  worker.gatherSlot = null
-  worker.deliverStorageId = null
-  worker.speed = WORKER_SPEED
+  const worker = createUnit(state.nextUnitId++, groupId, x, y, 'worker')
+  applyWorkerProfile(worker, 'seek')
   state.units.push(worker)
   return worker
 }
@@ -219,7 +228,7 @@ function deposit(state, unit, storage) {
 
   if (delivered > 0) {
     state.economy.lastMessage =
-      `Рабочий группы ${unit.groupId} доставил ${Math.round(delivered)} ед. на склад`
+      `Рабочий (${nationName(unit.groupId)}) доставил ${Math.round(delivered)} ед. на склад`
   }
 
   const remaining = cargoTypes(unit)
@@ -257,7 +266,7 @@ function deposit(state, unit, storage) {
 
   unit.workerState = 'idle'
   state.economy.lastMessage =
-    `Группа ${unit.groupId}: склад заполнен — ${remaining.map(resourceName).join(', ')}`
+    `${nationName(unit.groupId)}: склад заполнен — ${remaining.map(resourceName).join(', ')}`
 }
 
 function updateWorker(state, unit, deltaTime) {
@@ -274,7 +283,7 @@ function updateWorker(state, unit, deltaTime) {
     if (!storage) {
       unit.workerState = 'idle'
       state.economy.lastMessage =
-        `Группа ${unit.groupId}: склад заполнен — ` +
+        `${nationName(unit.groupId)}: склад заполнен — ` +
         cargoTypes(unit).map(resourceName).join(', ')
       return
     }
@@ -395,9 +404,9 @@ export function tickGathering(state, deltaTime) {
 
 export function assignWorkerToNode(worker, node) {
   if (!worker || !node) return
-  worker.worker = true
-  worker.workerState = 'seek'
+  applyWorkerProfile(worker, 'seek')
   worker.gatherNodeId = node.id
+  worker.gatherSlot = null
 }
 
 export function handleBuildingCommand(state, event) {
@@ -405,7 +414,11 @@ export function handleBuildingCommand(state, event) {
   const building = (state.buildings || []).find(item => item.id === buildingId)
   if (!building) return
 
-  const unitIds = event.unitIds || []
+  const activeGroup = state.activeGroup || 1
+  const unitIds = (event.unitIds || []).filter((unitId) => {
+    const unit = findUnit(state, unitId)
+    return unit && unit.groupId === activeGroup
+  })
   const handled = new Set()
 
   for (const unitId of unitIds) {
@@ -451,7 +464,7 @@ export function handleBuildingCommand(state, event) {
   }
 
   const rest = unitIds.filter(id => !handled.has(id))
-  if (rest.length) {
+  if (rest.length && building.groupId > 0) {
     orderUnits(state, rest, {
       type: 'attack',
       targetType: 'building',

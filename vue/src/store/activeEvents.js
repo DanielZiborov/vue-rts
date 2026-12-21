@@ -1,4 +1,6 @@
-// [Mironov] Снимок и восстановление активных событий: очередь, движение, добыча, статусы.
+// Снимок и восстановление активных событий: очередь, движение, добыча, статусы.
+import { createStorageRecord, RESOURCE_TYPES } from './game/resources'
+
 function clone(value) {
   if (value == null) return value
   return JSON.parse(JSON.stringify(value))
@@ -20,10 +22,12 @@ export function captureActiveEvents(store) {
       target: clone(unit.target),
       attackCooldown: unit.attackCooldown,
       worker: Boolean(unit.worker),
+      role: unit.role,
       workerState: unit.workerState,
       gatherNodeId: unit.gatherNodeId,
-      carrying: unit.carrying,
-      carryType: unit.carryType,
+      gatherSlot: unit.gatherSlot,
+      deliverStorageId: unit.deliverStorageId,
+      cargo: clone(unit.cargo),
       carryCapacity: unit.carryCapacity,
     })),
   }
@@ -50,10 +54,25 @@ export function restoreActiveEvents(store, snapshot) {
     unit.target = saved.target ? { ...saved.target } : null
 
     if (saved.attackCooldown != null) unit.attackCooldown = saved.attackCooldown
+    if (saved.role != null) unit.role = saved.role
+    if ('worker' in saved) unit.worker = Boolean(saved.worker)
     if (saved.workerState != null) unit.workerState = saved.workerState
-    if (saved.gatherNodeId != null) unit.gatherNodeId = saved.gatherNodeId
-    if (saved.carrying != null) unit.carrying = saved.carrying
-    if (saved.carryType != null) unit.carryType = saved.carryType
+    if (saved.gatherNodeId !== undefined) unit.gatherNodeId = saved.gatherNodeId
+    if (saved.gatherSlot !== undefined) unit.gatherSlot = saved.gatherSlot
+    if (saved.deliverStorageId !== undefined) {
+      unit.deliverStorageId = saved.deliverStorageId
+    }
+    if (saved.cargo && typeof saved.cargo === 'object') {
+      unit.cargo = { ...createStorageRecord(0), ...clone(saved.cargo) }
+    } else {
+      const legacy = Number(saved.carrying || 0)
+      if (legacy > 0) {
+        const cargo = { ...createStorageRecord(0) }
+        const type = RESOURCE_TYPES[saved.carryType] ? saved.carryType : 'wood'
+        cargo[type] = Math.min(legacy, saved.carryCapacity || 10)
+        unit.cargo = cargo
+      }
+    }
     if (saved.carryCapacity != null) unit.carryCapacity = saved.carryCapacity
   })
 

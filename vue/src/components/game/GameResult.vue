@@ -1,7 +1,7 @@
 <template>
   <div class="game-result">
     <strong>
-      {{ result.winner ? `Победила группа ${result.winner}` : 'Ничья' }}
+      {{ result.winner ? `Победила нация «${nationName(result.winner)}»` : 'Ничья' }}
     </strong>
     <button type="button" @click="$emit('restart', scenario)">
       Начать заново
@@ -10,6 +10,8 @@
 </template>
 
 <script setup lang="ts">
+import { nationName } from '@/store/game/nations'
+
 interface Props {
   result: { winner: number | null }
   scenario: string

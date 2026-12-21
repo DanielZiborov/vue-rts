@@ -15,6 +15,7 @@
         :attack-range="attackRange ?? 65"
         :attack-type="attackType"
         :role="role"
+        :worker="worker ?? false"
         :attack-animation-id="attackAnimationId ?? 0"
     />
     <div
@@ -33,6 +34,7 @@
 import { computed } from 'vue'
 import UnitHealthBar from './UnitHealthBar.vue'
 import UnitOutfit from './UnitOutfit.vue'
+import { nationName } from '@/store/game/nations'
 import {
   getEntityAttributes,
   getGroupStyle,
@@ -50,6 +52,7 @@ interface Props {
   attackRange?: number
   attackType?: string
   role?: string
+  worker?: boolean
   attackAnimationId?: number
   hitAnimationId?: number
 }
@@ -70,7 +73,7 @@ const groupStyle = computed(() => getGroupStyle(props.groupId))
 const entityAttributes = computed(() => getEntityAttributes(
     'unit',
     props.unitId,
-    `Группа ${props.groupId} · HP ${Math.ceil(props.health)}`,
+    `${nationName(props.groupId)} · HP ${Math.ceil(props.health)}`,
 ))
 </script>
 

@@ -88,6 +88,8 @@ import { useGameLoop } from './useGameLoop'
 import { useSelection } from './useSelection'
 import { useBuildMode } from './useBuildMode'
 import { useCommands } from './useCommands'
+import { useAllianceAI } from '@/composables/useAllianceAI'
+import { useNations } from '@/composables/useNations'
 
 interface Position {
   x: number
@@ -227,6 +229,8 @@ function updateCamera(deltaTime: number) {
 }
 
 const gameLoop = useGameLoop(store, updateCamera)
+useNations(store)
+useAllianceAI(store)
 
 function handleKeyDown(event: KeyboardEvent) {
   const key = event.key.toLowerCase()

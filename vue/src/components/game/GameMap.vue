@@ -47,6 +47,7 @@
         :attack-range="unit.attackRange ?? 65"
         :attack-type="unit.attackType"
         :role="unit.role"
+        :worker="unit.worker ?? false"
         :attack-animation-id="unit.attackAnimationId ?? 0"
         :hit-animation-id="unit.hitAnimationId ?? 0"
         :selected="selectedUnitIds.includes(unit.id)"
@@ -115,6 +116,7 @@ interface Unit {
   attackRange?: number
   attackType?: string
   role?: string
+  worker?: boolean
   attackAnimationId?: number
   hitAnimationId?: number
 }

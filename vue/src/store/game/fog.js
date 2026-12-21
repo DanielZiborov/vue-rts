@@ -18,6 +18,7 @@ function createGroupFog() {
     flags: {},
     rememberedBuildings: {},
     version: 0,
+    revealAll: false,
   }
 }
 
@@ -37,8 +38,16 @@ function ensureGroupFog(fog, groupId) {
   if (!groupFog.flags) groupFog.flags = {}
   if (!groupFog.rememberedBuildings) groupFog.rememberedBuildings = {}
   if (groupFog.version == null) groupFog.version = 0
+  if (typeof groupFog.revealAll !== 'boolean') groupFog.revealAll = false
 
   return groupFog
+}
+
+function hasVisionSources(state, groupId) {
+  return (state.units || []).some(unit => unit.groupId === groupId) ||
+    (state.buildings || []).some(
+      building => building.groupId === groupId && !building.isResourceNode,
+    )
 }
 
 export function ensureFog(state) {
@@ -62,9 +71,10 @@ export function playerGroupOf(state) {
 }
 
 export function getFlag(state, col, row) {
-  const flags = state.fog?.groups?.[playerGroupOf(state)]?.flags
+  const groupFog = state.fog?.groups?.[playerGroupOf(state)]
+  if (groupFog?.revealAll) return FOG_FLAGS.VISIBLE
 
-  return flags?.[cellKey(col, row)] || FOG_FLAGS.UNKNOWN
+  return groupFog?.flags?.[cellKey(col, row)] || FOG_FLAGS.UNKNOWN
 }
 
 export function isCellVisible(state, col, row) {
@@ -80,8 +90,27 @@ export function recomputeFog(state) {
   let fogChanged = false
   groupIdsOf(state).forEach((groupId) => {
     const groupFog = ensureGroupFog(fog, groupId)
-    const visible = computeVisionCells(state, groupId)
+    const revealAll = !hasVisionSources(state, groupId)
     let groupChanged = false
+
+    if (groupFog.revealAll !== revealAll) {
+      groupFog.revealAll = revealAll
+      groupChanged = true
+      if (revealAll) {
+        groupFog.flags = {}
+        groupFog.rememberedBuildings = {}
+      }
+    }
+
+    if (revealAll) {
+      if (groupChanged) {
+        groupFog.version += 1
+        fogChanged = true
+      }
+      return
+    }
+
+    const visible = computeVisionCells(state, groupId)
 
     Object.keys(groupFog.flags).forEach((key) => {
       if (groupFog.flags[key] === FOG_FLAGS.VISIBLE && !visible.has(key)) {
@@ -126,6 +155,8 @@ export function isUnitVisible(state, unit) {
   )
 }
 
+export const isUnitCurrentlyVisible = isUnitVisible
+
 export function isBuildingVisible(state, building) {
   if (!building) return false
   const player = playerGroupOf(state)
@@ -140,6 +171,17 @@ export function isBuildingVisible(state, building) {
   return Boolean(groupFog.rememberedBuildings[building.id])
 }
 
+export function isBuildingCurrentlyVisible(state, building) {
+  if (!building) return false
+  const player = playerGroupOf(state)
+  if (building.groupId === player) return true
+  return isCellVisible(
+    state,
+    Math.round(building.x / TILE_SIZE),
+    Math.round(building.y / TILE_SIZE),
+  )
+}
+
 export function filterVisibleUnits(state) {
   return (state.units || []).filter(unit => isUnitVisible(state, unit))
 }
@@ -151,6 +193,9 @@ export function filterVisibleBuildings(state) {
 export function fogStats(state) {
   const fog = ensureFog(state)
   const groupFog = ensureGroupFog(fog, playerGroupOf(state))
+  if (groupFog.revealAll) {
+    return { unknown: 0, memory: 0, visible: (state.terrain || []).length }
+  }
   const stats = { unknown: 0, memory: 0, visible: 0 }
 
   ;(state.terrain || []).forEach((tile) => {

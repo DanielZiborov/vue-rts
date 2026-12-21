@@ -8,20 +8,8 @@
         {{ item.name }}: {{ item.stored }}/{{ item.capacity }}
       </span>
     </div>
-    <button
-      v-if="canSpawn"
-      type="button"
-      :disabled="selectedBuilding.groupId !== activeGroup || !spawnAffordable"
-      :title="spawnAffordable ? '' : 'Не хватает: ' + spawnMissing"
-      @click="spawnUnit"
-    >
-      <span>Купить юнита</span>
-      <span class="spawn-cost">
-        <span v-for="item in spawnCost" :key="item.key">{{ item.icon }}{{ item.amount }}</span>
-      </span>
-    </button>
-    <small v-if="canSpawn && !spawnAffordable" class="spawn-missing">
-      Не хватает: {{ spawnMissing }}
+    <small v-if="canSpawn" class="spawn-hint">
+      Купить персонажа можно в панели «Армия»
     </small>
   </div>
 </template>
@@ -31,14 +19,9 @@ import { computed } from 'vue'
 import { useStore } from 'vuex'
 import {
   RESOURCE_TYPES,
-  SPAWN_COST,
-  canAfford,
-  costItems,
-  formatMissingResources,
 } from '@/store/game/resources'
 
 const store = useStore()
-const activeGroup = computed(() => store.state.game.activeGroup as number)
 const selectedBuilding = computed(() =>
   store.getters['game/selectedBuilding'] as {
     id: number
@@ -81,18 +64,6 @@ const statusText = computed(() => {
 })
 
 const canSpawn = computed(() => selectedBuilding.value?.type === 'barracks')
-const spawnCost = computed(() => costItems(SPAWN_COST))
-const spawnAffordable = computed(() => canAfford(store.state.game, SPAWN_COST))
-const spawnMissing = computed(() => formatMissingResources(store.state.game, SPAWN_COST))
-
-function spawnUnit() {
-  if (!selectedBuilding.value) return
-
-  store.commit('events/enqueue', {
-    type: 'spawn',
-    buildingId: selectedBuilding.value.id,
-  })
-}
 </script>
 
 <style scoped>

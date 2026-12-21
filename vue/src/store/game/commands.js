@@ -3,6 +3,7 @@ import { findUnit } from './units'
 import { getPath } from './pathfinding'
 import { findTarget, getAttackPath } from './combat'
 import { areAtWar } from './nations'
+import { isBuildingCurrentlyVisible, isUnitVisible } from './fog'
 
 export const startCommand = (state, unit, command, reservedCells = new Set()) => {
   unit.activeCommand = command
@@ -15,11 +16,18 @@ export const startCommand = (state, unit, command, reservedCells = new Set()) =>
       : null
   } else if (command.type === 'attack') {
     const target = findTarget(state, command.targetType, command.targetId)
+    const visible = target && (
+      command.targetType === 'building'
+        ? isBuildingCurrentlyVisible(state, target)
+        : isUnitVisible(state, target)
+    )
 
     if (
       !target ||
+      target.groupId <= 0 ||
       target.groupId === unit.groupId ||
-      !areAtWar(state, unit.groupId, target.groupId)
+      !areAtWar(state, unit.groupId, target.groupId) ||
+      !visible
     ) {
       unit.activeCommand = null
       startNextCommand(state, unit)
@@ -52,7 +60,7 @@ export const orderUnits = (state, unitIds, command, append) => {
 
   for (const unitId of unitIds) {
     const unit = findUnit(state, unitId)
-    if (!unit)
+    if (!unit || unit.groupId !== state.activeGroup)
       continue
 
     if (append && unit.activeCommand) {

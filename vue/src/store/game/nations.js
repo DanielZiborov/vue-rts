@@ -19,8 +19,11 @@ export const RELATION_LABELS = {
 const pairKey = (first, second) =>
   [first, second].sort((a, b) => a - b).join(':')
 
-export const nationName = (groupId) =>
-  NATIONS[groupId]?.name || `Нация ${groupId}`
+export const nationName = (groupId) => {
+  if (!groupId)
+    return 'Нейтралы'
+  return NATIONS[groupId]?.name || `Нация ${groupId}`
+}
 
 export const nationIds = () =>
   Object.keys(NATIONS).map(Number)

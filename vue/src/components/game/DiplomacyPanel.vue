@@ -98,8 +98,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useStore } from 'vuex'
-import { useNations } from '@/composables/useNations'
-import { useAllianceAI } from '@/composables/useAllianceAI'
 import {
   NATIONS,
   RELATION_LABELS,
@@ -114,10 +112,8 @@ import {
 defineEmits(['close'])
 
 const store = useStore()
-useNations(store)
-useAllianceAI(store)
 
-const playerGroup = ref(store.state.game.activeGroup || 1)
+const playerGroup = computed(() => store.state.game.activeGroup || 1)
 const allNations = computed(() => Object.values(NATIONS))
 const nations = computed(() => otherNations(playerGroup.value))
 const selectedNationId = ref(nations.value[0]?.id ?? null)
@@ -166,7 +162,10 @@ const changePlayerNation = (event) => {
   const target = event.target
   if (!(target instanceof HTMLSelectElement))
     return
-  playerGroup.value = Number(target.value)
+  const groupId = Number(target.value)
+  if (!groupId || groupId === playerGroup.value)
+    return
+  store.commit('events/enqueue', { type: 'selectGroup', groupId })
 }
 
 const changeSelectedNation = (event) => {

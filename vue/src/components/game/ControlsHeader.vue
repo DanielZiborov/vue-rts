@@ -1,6 +1,6 @@
 <template>
   <div class="controls-row header">
-    <strong>RTS · группа {{ activeGroup }}</strong>
+    <strong>RTS · {{ activeNationName }}</strong>
     <div class="header-actions">
       <button type="button" @click="$emit('togglePause')">
         {{ isPaused ? 'Продолжить' : 'Пауза' }}
@@ -25,6 +25,9 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import { nationName } from '@/store/game/nations'
+
 interface Props {
   activeGroup: number
   isPaused: boolean
@@ -32,7 +35,8 @@ interface Props {
   scenario: string
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
+const activeNationName = computed(() => nationName(props.activeGroup))
 
 const emit = defineEmits<{
   togglePause: []

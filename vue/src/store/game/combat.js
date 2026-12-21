@@ -3,6 +3,10 @@ import { collisionDistance } from './collision'
 import { getBuildingCollisionRadius } from './buildingCollision'
 import { getPath } from './pathfinding'
 import { areAtWar } from './nations'
+import {
+  isBuildingCurrentlyVisible,
+  isUnitVisible,
+} from './fog'
 
 export const findTarget = (state, targetType, targetId) => {
   const collection = targetType === 'building' ? state.buildings : state.units
@@ -37,10 +41,18 @@ export const getCommandPath = (state, unit, command) => {
 export const updateAttack = (state, unit, command, deltaTime, startNextCommand,) => {
   const target = findTarget(state, command.targetType, command.targetId)
 
+  const visible = target && (
+    command.targetType === 'building'
+      ? isBuildingCurrentlyVisible(state, target)
+      : isUnitVisible(state, target)
+  )
+
   if (
     !target ||
+    target.groupId <= 0 ||
     target.groupId === unit.groupId ||
-    !areAtWar(state, unit.groupId, target.groupId)
+    !areAtWar(state, unit.groupId, target.groupId) ||
+    !visible
   ) {
     startNextCommand(state, unit)
     return true

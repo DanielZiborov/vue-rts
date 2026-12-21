@@ -12,7 +12,8 @@ import {
   formatMissingResources,
   spendResources,
 } from './resources'
-import { createUnit } from './units'
+import { UNIT_ROLES, createUnit } from './units'
+import { nationName } from './nations'
 
 export const SPAWN_BUILDING_CLEARANCE = 24
 
@@ -77,6 +78,8 @@ export function handleSpawn(state, event) {
   )
   if (!building) return
 
+  const role = UNIT_ROLES[event.role] ? event.role : 'melee'
+
   const position = findSpawnPosition(state, building)
   if (!position) {
     if (state.economy) state.economy.lastMessage = 'Нет свободного места для персонажа'
@@ -86,20 +89,22 @@ export function handleSpawn(state, event) {
   if (!spendResources(state, SPAWN_COST, building.groupId)) {
     if (state.economy) {
       state.economy.lastMessage =
-        `Группа ${building.groupId}: не хватает ` +
+        `${nationName(building.groupId)}: не хватает ` +
         formatMissingResources(state, SPAWN_COST, building.groupId)
     }
     return
   }
 
-  state.units.push(createUnit(
+  const unit = createUnit(
     state.nextUnitId++,
     building.groupId,
     position.x,
     position.y,
-  ))
+    role,
+  )
+  state.units.push(unit)
   if (state.economy) {
     state.economy.lastMessage =
-      `Создан персонаж группы ${building.groupId}. Списано: ${formatCost(SPAWN_COST)}`
+      `Создан ${unit.roleName.toLowerCase()} (${nationName(building.groupId)}). Списано: ${formatCost(SPAWN_COST)}`
   }
 }

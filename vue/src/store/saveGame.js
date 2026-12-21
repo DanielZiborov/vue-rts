@@ -1,6 +1,10 @@
-// [Mironov] Сохранение и загрузка игры в несколько слотов.
+// Сохранение и загрузка игры в несколько слотов.
 import { captureActiveEvents, restoreActiveEvents } from './activeEvents'
-import { syncActiveResources } from './game/resources'
+import { replaceGameState } from './game/initialState'
+import { syncActiveResources, ensureEconomyState } from './game/resources'
+import { ensureFog, recomputeFog } from './game/fog'
+import { ensureNationsState } from './game/nations'
+import { ensureSessionStats } from './game/stats'
 
 const STORAGE_KEY = 'rts_save_slots_v1'
 
@@ -37,7 +41,7 @@ export function saveGameToSlot(store, slot, meta = {}) {
     savedAt: Date.now(),
     scenario: store.state.game?.scenario || '',
     state: JSON.parse(JSON.stringify(store.state.game)),
-    // [Mironov] Активные события сохраняются вместе с состоянием.
+    // Активные события сохраняются вместе с состоянием.
     activeEvents: captureActiveEvents(store),
   }
 
@@ -55,12 +59,15 @@ export function loadGameFromSlot(store, slot) {
   if (!entry || !entry.state) return false
 
   const restored = JSON.parse(JSON.stringify(entry.state))
-  Object.assign(store.state.game, restored)
-  // [Mironov] После десериализации возвращаем state.resources ссылку на
-  // ресурсы активной группы, чтобы экономика, дипломатия и статистика
-  // читали актуальные значения.
-  syncActiveResources(store.state.game)
-  // [Mironov] Восстанавливаем активные события поверх состояния.
+  replaceGameState(store.state.game, restored)
+  const game = store.state.game
+  ensureEconomyState(game)
+  ensureNationsState(game)
+  ensureSessionStats(game)
+  syncActiveResources(game)
+  ensureFog(game)
+  recomputeFog(game)
+  // Восстанавливаем активные события поверх состояния.
   restoreActiveEvents(store, entry.activeEvents)
   return true
 }

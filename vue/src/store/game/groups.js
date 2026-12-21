@@ -3,8 +3,11 @@ import { syncActiveResources } from './resources'
 import { recomputeFog } from './fog'
 
 export const handleAssignGroup = (state, event) => {
-  state.units.forEach(unit => {
-    if (event.unitIds.includes(unit.id)) unit.groupId = event.groupId
+  const activeGroup = state.activeGroup || 1
+  state.units.forEach((unit) => {
+    if (event.unitIds.includes(unit.id) && unit.groupId === activeGroup) {
+      unit.groupId = event.groupId
+    }
   })
 }
 

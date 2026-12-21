@@ -42,7 +42,7 @@ const hiddenCells = computed(() => {
   const fog = state.fog
   if (!fog) return []
 
-  // Зависимость от версии пересчёта и активной группы.
+  // Зависимость от версии пересчёта и активной нации.
   void fog.version
   void state.activeGroup
 

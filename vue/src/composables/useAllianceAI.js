@@ -1,31 +1,13 @@
 import { processAllianceRequests } from '@/store/game/allianceAI'
-
-let loopStarted = false
-let lastTime = 0
-let accumulator = 0
-const INTERVAL = 900
+import { createRafLoop } from './useRafLoop'
 
 export const useAllianceAI = (store) => {
-  if (loopStarted || typeof window === 'undefined')
-    return
-  loopStarted = true
-
-  const tick = (time) => {
-    const deltaTime = lastTime ? time - lastTime : 0
-    lastTime = time
-    accumulator += deltaTime
-
-    if (accumulator >= INTERVAL) {
-      accumulator = 0
-      const state = store.state.game
-      if (state && !state.isPaused && !state.result) {
-        processAllianceRequests(state)
-      }
+  const loop = createRafLoop(() => {
+    const state = store.state.game
+    if (state && !state.isPaused && !state.result) {
+      processAllianceRequests(state)
     }
+  }, { interval: 900 })
 
-    
-    requestAnimationFrame(tick)
-  }
-
-  requestAnimationFrame(tick)
+  return { start: loop.start, stop: loop.stop }
 }

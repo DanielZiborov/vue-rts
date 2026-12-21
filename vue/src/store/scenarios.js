@@ -1,7 +1,11 @@
 import { createInitialState } from './game/initialState'
 import { createBuilding } from './game/buildings'
-import { createUnit } from './game/units'
+import { createUnit, getUnitRoleProfile } from './game/units'
 import { MAP_RADIUS, TILE_SIZE } from './game/terrain'
+import { ensureEconomyState, syncActiveResources } from './game/resources'
+import { ensureFog } from './game/fog'
+import { ensureNationsState } from './game/nations'
+import { ensureSessionStats } from './game/stats'
 
 const STORAGE_KEY = 'rts_custom_scenarios_v1'
 
@@ -12,35 +16,6 @@ const DEFAULT_SIZE = 6
 const NODE_SUPPLY = { forest: 120, stone: 100, ore: 80, gold: 60 }
 const NODE_RESOURCE = { forest: 'wood', stone: 'stone', ore: 'ore', gold: 'gold' }
 const NODE_NAMES = {forest: 'Лес', stone: 'Каменная жила', ore: 'Рудная жила', gold: 'Золотая жила'}
-
-const UNIT_ROLE_PRESETS = {
-  ranged: {
-    role: 'ranged',
-    roleName: 'Стрелок',
-    attackType: 'ranged',
-    attackRange: 190,
-    attackPower: 8,
-    attackSpeed: 0.8
-  },
-  worker: {
-    worker: true,
-    role: 'worker',
-    roleName: 'Рабочий',
-    workerState: 'seek',
-    carrying: 0,
-    carryCapacity: 10,
-    carryType: null,
-    gatherNodeId: null
-  },
-  melee: {
-    role: 'melee',
-    roleName: 'Мечник',
-    attackType: 'melee',
-    attackRange: 62,
-    attackPower: 18,
-    attackSpeed: 1.2
-  }
-}
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 
@@ -64,13 +39,16 @@ const applyTerrain = (state, grid, size) => {
 
 const buildUnit = (state, entry, size) => {
   const cell = cellToWorld(entry.col, entry.row, size)
+  const role = getUnitRoleProfile(entry.role).role
   const unit = createUnit(
     state.nextUnitId++,
     entry.groupId || 1,
     cell.col * TILE_SIZE,
-    cell.row * TILE_SIZE
+    cell.row * TILE_SIZE,
+    role,
   )
-  return Object.assign(unit, UNIT_ROLE_PRESETS[entry.role] || UNIT_ROLE_PRESETS.melee)
+  if (unit.worker) unit.workerState = 'seek'
+  return unit
 }
 
 const buildBuilding = (state, entry, size) => {
@@ -120,15 +98,25 @@ export const buildScenarioState = (scenario) => {
     goldTarget: 500,
     ...(scenario.victory || {})
   }
-  state.startingResources = {
-    1: { ...(scenario.resources?.[1] || {}) },
-    2: { ...(scenario.resources?.[2] || {}) }
-  }
-  state.resources = { ...(scenario.resources?.[1] || {}) }
-  state.groupResources = {
-    1: { ...(scenario.resources?.[1] || {}) },
-    2: { ...(scenario.resources?.[2] || {}) }
-  }
+  const resourceGroups = new Set([1, 2])
+  Object.keys(scenario.resources || {}).forEach((id) => {
+    const groupId = Number(id)
+    if (Number.isFinite(groupId)) resourceGroups.add(groupId)
+  })
+
+  state.startingResources = {}
+  resourceGroups.forEach((groupId) => {
+    state.startingResources[groupId] = { ...(scenario.resources?.[groupId] || {}) }
+  })
+  state.groupResources = {}
+  resourceGroups.forEach((groupId) => {
+    state.groupResources[groupId] = { ...state.startingResources[groupId] }
+  })
+  ensureEconomyState(state)
+  syncActiveResources(state)
+  ensureFog(state)
+  ensureNationsState(state)
+  ensureSessionStats(state)
 
   return state
 }

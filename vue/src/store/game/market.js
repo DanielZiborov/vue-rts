@@ -5,6 +5,7 @@ import {
   ensureEconomyState,
   getGroupResources,
 } from './resources'
+import { nationName } from './nations'
 
 export const MARKET_RATES = {
   wood: 1,
@@ -25,8 +26,15 @@ export function exchange(state, giveType, getType, amount, groupId = state.activ
   const tradeGroup = Number(groupId ?? state.activeGroup ?? 1)
   const quantity = Math.floor(Number(amount) || 0)
 
+  if (!Number.isFinite(tradeGroup) || tradeGroup <= 0) return null
   if (quantity <= 0 || giveType === getType) return null
   if (!MARKET_RATES[giveType] || !MARKET_RATES[getType]) return null
+
+  const market = (state.buildings || []).find(
+    building => building.type === 'market' && building.groupId === tradeGroup,
+  )
+  if (!market) return null
+
   if (!canAfford(state, { [giveType]: quantity }, tradeGroup)) return null
 
   const commission = state.economy.commission ?? 0.1
@@ -38,7 +46,7 @@ export function exchange(state, giveType, getType, amount, groupId = state.activ
   pile[giveType] -= quantity
   addResources(state, getType, net, tradeGroup)
   state.economy.lastMessage =
-    `Рынок группы ${tradeGroup}: ${quantity} ${RESOURCE_TYPES[giveType].name} → ` +
+    `Рынок (${nationName(tradeGroup)}): ${quantity} ${RESOURCE_TYPES[giveType].name} → ` +
     `${net.toFixed(2)} ${RESOURCE_TYPES[getType].name} ` +
     `(комиссия ${Math.round(commission * 100)}%)`
 

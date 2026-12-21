@@ -1,6 +1,6 @@
 <template>
   <div class="controls-section economy-panel">
-    <strong>Ресурсы · группа {{ activeGroup }}</strong>
+    <strong>Ресурсы · {{ activeNationName }}</strong>
     <div class="resource-chips">
       <span v-for="type in typeList" :key="type" class="resource-chip">
         <span class="resource-icon">{{ resourceTypes[type].icon }}</span>
@@ -8,7 +8,7 @@
       </span>
     </div>
     <small>
-      Объектов с запасом: {{ resourceNodes.length }} · складов группы {{ activeGroup }}: {{ storages.length }}
+      Объектов с запасом: {{ resourceNodes.length }} · складов: {{ storages.length }}
     </small>
     <small v-if="message">{{ message }}</small>
   </div>
@@ -21,12 +21,14 @@ import {
   RESOURCE_TYPES,
   getGroupResources,
 } from '@/store/game/resources'
+import { nationName } from '@/store/game/nations'
 
 const store = useStore()
 const resourceTypes = RESOURCE_TYPES
 const typeList = Object.keys(RESOURCE_TYPES)
 
 const activeGroup = computed(() => store.state.game.activeGroup || 1)
+const activeNationName = computed(() => nationName(activeGroup.value))
 
 const resources = computed(() => {
   const pile = getGroupResources(store.state.game, activeGroup.value)

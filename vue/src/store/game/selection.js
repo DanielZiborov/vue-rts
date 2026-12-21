@@ -1,6 +1,4 @@
 import { findUnit } from './units'
-import { syncActiveResources } from './resources'
-import { recomputeFog } from './fog'
 
 export function setSelection(
   state,
@@ -8,20 +6,25 @@ export function setSelection(
   buildingId = null,
   append = false,
 ) {
-  const selectedIds = unitIds.filter(id => findUnit(state, id))
+  const activeGroup = state.activeGroup || 1
+  const selectedIds = unitIds.filter((id) => {
+    const unit = findUnit(state, id)
+    return Boolean(unit) && unit.groupId === activeGroup
+  })
 
   state.selectedUnitIds = append
     ? [...new Set([...state.selectedUnitIds, ...selectedIds])]
     : selectedIds
-  state.selectedBuildingId = buildingId
 
   if (buildingId !== null) {
     const building = state.buildings.find(item => item.id === buildingId)
-    if (building && building.groupId > 0) {
-      state.activeGroup = building.groupId
-      syncActiveResources(state)
-      recomputeFog(state)
-    }
+    const selectable = building && (
+      building.groupId === activeGroup ||
+      building.groupId === 0
+    )
+    state.selectedBuildingId = selectable ? building.id : null
+  } else {
+    state.selectedBuildingId = null
   }
 
   const selectedUnit = findUnit(state, state.selectedUnitIds[0])

@@ -3,7 +3,7 @@
     <div class="session-stats-card">
       <h2>Статистика сеанса</h2>
       <p class="session-stats-winner">
-        {{ result.winner ? `Победила группа ${result.winner}` : 'Ничья' }}
+        {{ result.winner ? `Победила нация «${nationName(result.winner)}»` : 'Ничья' }}
       </p>
 
       <table>
@@ -17,7 +17,7 @@
         </thead>
         <tbody>
           <tr v-for="row in rows" :key="row.groupId">
-            <td>{{ nationLabel(row.groupId) }}</td>
+            <td>{{ nationName(row.groupId) }}</td>
             <td>{{ row.gathered }}</td>
             <td>{{ row.unitsLost }}</td>
             <td>{{ row.buildingsLost }}</td>
@@ -37,6 +37,7 @@ import { computed, ref, watch } from 'vue'
 import { useStore } from 'vuex'
 import { useSessionStats } from '@/composables/useSessionStats'
 import { statsRows } from '@/store/game/stats'
+import { nationName } from '@/store/game/nations'
 
 const store = useStore()
 useSessionStats(store)
@@ -49,16 +50,6 @@ watch(result, () => {
   hidden.value = false
 })
 
-const NATION_LABELS = {
-  0: 'Нейтралы',
-  1: 'Группа 1 (синие)',
-  2: 'Группа 2 (красные)',
-  3: 'Группа 3 (жёлтые)',
-}
-
-function nationLabel(groupId) {
-  return NATION_LABELS[groupId] || `Группа ${groupId}`
-}
 </script>
 
 <style scoped>

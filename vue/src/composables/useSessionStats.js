@@ -1,31 +1,18 @@
-// [Mironov] Сбор статистики сеанса через сравнение снимков состояния.
+// Сбор статистики сеанса через сравнение снимков состояния.
 import { ensureSessionStats, snapshotSession } from '@/store/game/stats'
-
-let loopStarted = false
-let lastTime = 0
-let accumulator = 0
-const INTERVAL = 400
+import { createRafLoop } from './useRafLoop'
 
 export function useSessionStats(store) {
-  ensureSessionStats(store.state.game)
-  snapshotSession(store.state.game)
-
-  if (loopStarted || typeof window === 'undefined') return
-  loopStarted = true
-
-  const tick = (time) => {
-    const deltaTime = lastTime ? time - lastTime : 0
-    lastTime = time
-    accumulator += deltaTime
-
-    if (accumulator >= INTERVAL) {
-      accumulator = 0
-      const state = store.state.game
-      if (state) snapshotSession(state)
-    }
-
-    requestAnimationFrame(tick)
+  const state = store.state.game
+  if (state) {
+    ensureSessionStats(state)
+    snapshotSession(state)
   }
 
-  requestAnimationFrame(tick)
+  const loop = createRafLoop(() => {
+    const current = store.state.game
+    if (current) snapshotSession(current)
+  }, { interval: 400 })
+
+  return { start: loop.start, stop: loop.stop }
 }

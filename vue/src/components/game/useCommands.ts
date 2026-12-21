@@ -1,18 +1,25 @@
 import { areAtWar } from '@/store/game/nations'
+import {
+  isBuildingCurrentlyVisible,
+  isUnitVisible,
+} from '@/store/game/fog'
 
 interface GameEntity {
   id: number
   groupId: number
+  worker?: boolean
 }
 
+interface GameState {
+  units: GameEntity[]
+  buildings: GameEntity[]
+  activeGroup?: number
+}
 
 interface CommandContext {
   store: {
     state: {
-      game: {
-        units: GameEntity[]
-        buildings: GameEntity[]
-      }
+      game: GameState
     }
   }
   selectedUnitIds: { value: number[] }
@@ -23,6 +30,14 @@ interface CommandContext {
 }
 
 export const useCommands = (context: CommandContext) => {
+  const getSelectedUnitIds = () => {
+    const game = context.store.state.game
+    const activeGroup = game.activeGroup || 1
+    return context.selectedUnitIds.value.filter(id =>
+      game.units.some(unit => unit.id === id && unit.groupId === activeGroup),
+    )
+  }
+
   const handleRightClick = (event: MouseEvent) => {
     const targetElement = event.target
     if (
@@ -32,6 +47,8 @@ export const useCommands = (context: CommandContext) => {
       return
     }
 
+    const game = context.store.state.game
+    const selectedIds = getSelectedUnitIds()
     const entityElement = targetElement instanceof Element
       ? targetElement.closest<HTMLElement>('[data-entity-type]')
       : null
@@ -47,38 +64,51 @@ export const useCommands = (context: CommandContext) => {
         return
       }
 
-      if (context.selectedUnitIds.value.length > 0) {
+      if (selectedIds.length > 0) {
+        const selectedUnits = game.units.filter(unit => selectedIds.includes(unit.id))
+
         if (entityType === 'unit') {
-          const game = context.store.state.game
           const target = game.units.find(entity => entity.id === targetId)
-          const selectedUnits = game.units.filter(unit =>
-            context.selectedUnitIds.value.includes(unit.id)
-          )
 
           if (
             !target ||
+            target.groupId <= 0 ||
             selectedUnits.length === 0 ||
+            !isUnitVisible(game, target) ||
             !selectedUnits.every(unit => areAtWar(game, unit.groupId, target.groupId))
           ) {
             return
+          }
+        } else if (entityType === 'building') {
+          const target = game.buildings.find(entity => entity.id === targetId)
+          if (!target || !isBuildingCurrentlyVisible(game, target)) {
+            return
+          }
+
+          if (target.groupId === 0) {
+            if (!selectedUnits.some(unit => unit.worker)) return
+          } else if (target.groupId !== game.activeGroup) {
+            if (!selectedUnits.every(unit => areAtWar(game, unit.groupId, target.groupId))) {
+              return
+            }
           }
         }
 
         context.enqueue({
           type: entityType === 'building' ? 'buildingCommand' : 'attack',
-          unitIds: context.selectedUnitIds.value,
+          unitIds: selectedIds,
           targetType: entityType,
           targetId,
           buildingId: entityType === 'building' ? targetId : undefined,
           append: event.shiftKey,
         })
       }
-    } else if (context.selectedUnitIds.value.length > 0) {
+    } else if (selectedIds.length > 0) {
       const point = context.localPosition(event)
       if (point) {
         context.enqueue({
           type: 'move',
-          unitIds: context.selectedUnitIds.value,
+          unitIds: selectedIds,
           destination: context.screenToWorld(point.x, point.y),
           append: event.shiftKey,
         })
@@ -94,7 +124,7 @@ export const useCommands = (context: CommandContext) => {
       if (event.ctrlKey) {
         context.enqueue({
           type: 'assignGroup',
-          unitIds: context.selectedUnitIds.value,
+          unitIds: getSelectedUnitIds(),
           groupId,
         })
       } else {

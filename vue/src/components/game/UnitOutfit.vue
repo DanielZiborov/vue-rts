@@ -3,7 +3,7 @@
   <div class="unit-cube-scene">
 
     <div
-        v-if="!isArcher"
+        v-if="isSoldier"
         class="character soldier"
         :style="facingStyle"
     >
@@ -93,7 +93,7 @@
     </div>
 
     <div
-        v-else
+        v-else-if="isArcher"
         class="character archer"
         :style="facingStyle"
     >
@@ -182,6 +182,83 @@
         <div class="arrow-head" />
       </div>
     </div>
+
+    <div
+        v-else
+        class="character worker"
+        :style="facingStyle"
+    >
+      <div class="cuboid worker-hat">
+        <div
+            v-for="face in faces"
+            :key="face"
+            :class="`cuboid-face cuboid-face--${face}`"
+        >
+          <template v-if="face === 'front'">
+            <div class="worker-eye worker-eye--left" />
+            <div class="worker-eye worker-eye--right" />
+          </template>
+        </div>
+      </div>
+
+      <div class="cuboid worker-body">
+        <div
+            v-for="face in faces"
+            :key="face"
+            :class="`cuboid-face cuboid-face--${face}`"
+        >
+          <template v-if="face === 'front'">
+            <div class="worker-belt" />
+            <div class="worker-buckle" />
+          </template>
+        </div>
+      </div>
+
+      <div class="cuboid worker-arm worker-arm--left">
+        <div
+            v-for="face in faces"
+            :key="face"
+            :class="`cuboid-face cuboid-face--${face}`"
+        />
+      </div>
+
+      <div class="cuboid worker-arm worker-arm--right">
+        <div
+            v-for="face in faces"
+            :key="face"
+            :class="`cuboid-face cuboid-face--${face}`"
+        />
+      </div>
+
+      <div class="cuboid worker-leg worker-leg--left">
+        <div
+            v-for="face in faces"
+            :key="face"
+            :class="`cuboid-face cuboid-face--${face}`"
+        />
+      </div>
+
+      <div class="cuboid worker-leg worker-leg--right">
+        <div
+            v-for="face in faces"
+            :key="face"
+            :class="`cuboid-face cuboid-face--${face}`"
+        />
+      </div>
+
+      <div
+          v-if="attackAnimationId > 0"
+          :key="attackAnimationId"
+          class="worker-tool worker-tool--swinging"
+      >
+        <div class="worker-tool-head" />
+        <div class="worker-tool-handle" />
+      </div>
+      <div v-else class="worker-tool">
+        <div class="worker-tool-head" />
+        <div class="worker-tool-handle" />
+      </div>
+    </div>
   </div>
 </template>
 
@@ -194,6 +271,7 @@ const props = defineProps({
   attackRange: { type: Number, default: 65 },
   attackType: { type: String, default: '' },
   role: { type: String, default: '' },
+  worker: { type: Boolean, default: false },
   attackAnimationId: { type: Number, default: 0 },
 })
 
@@ -201,12 +279,18 @@ const direction = computed(() =>
     ((props.direction % 8) + 8) % 8
 )
 
-const isArcher = computed(() => {
-  if (props.attackType) return props.attackType === 'ranged'
-  if (props.role) return props.role === 'ranged'
+const isWorker = computed(() =>
+  props.worker || props.role === 'worker' || props.attackType === 'worker',
+)
 
+const isArcher = computed(() => {
+  if (isWorker.value) return false
+  if (props.role) return props.role === 'ranged'
+  if (props.attackType) return props.attackType === 'ranged'
   return props.attackRange > 65
 })
+
+const isSoldier = computed(() => !isWorker.value && !isArcher.value)
 
 const faces = [
   'front',
@@ -819,6 +903,171 @@ const facingStyle = computed(() => ({
   100% {
     opacity: 0;
     transform: translate(35px, -20px) rotate(-35deg);
+  }
+}
+
+.worker {
+  --armor: var(--group-color, #4f7cff);
+}
+
+.worker-hat {
+  --w: 18px;
+  --h: 8px;
+  --d: 16px;
+  --front: linear-gradient(135deg, #d8b25c, #8a6a2e);
+  --back: #7a5d2a;
+  --side: #a9833d;
+  --top: #e6c777;
+  --bottom: #6b5125;
+
+  left: 11px;
+  top: 5px;
+  z-index: 5;
+}
+
+.worker-eye {
+  position: absolute;
+  top: 4px;
+  width: 3px;
+  height: 2px;
+  background: #241d17;
+}
+
+.worker-eye--left {
+  left: 4px;
+}
+
+.worker-eye--right {
+  right: 4px;
+}
+
+.worker-body {
+  --w: 22px;
+  --h: 20px;
+  --d: 15px;
+  --front: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--armor), black 35%),
+      color-mix(in srgb, var(--armor), white 10%),
+      color-mix(in srgb, var(--armor), black 25%)
+  );
+  --back: color-mix(in srgb, var(--armor), black 48%);
+  --side: color-mix(in srgb, var(--armor), black 38%);
+  --top: color-mix(in srgb, var(--armor), white 18%);
+  --bottom: #443c30;
+
+  left: 9px;
+  top: 19px;
+  z-index: 3;
+}
+
+.worker-belt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5px;
+  height: 3px;
+  background: #493321;
+}
+
+.worker-buckle {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
+  transform: translateX(-50%);
+  background: #d9b66f;
+  border: 1px solid #66502c;
+}
+
+.worker-arm {
+  --w: 7px;
+  --h: 12px;
+  --d: 7px;
+  --front: color-mix(in srgb, var(--armor), white 15%);
+  --back: color-mix(in srgb, var(--armor), black 45%);
+  --side: color-mix(in srgb, var(--armor), black 25%);
+  --top: color-mix(in srgb, var(--armor), white 25%);
+  --bottom: #493321;
+
+  top: 23px;
+  z-index: 2;
+}
+
+.worker-arm--left {
+  left: 3px;
+}
+
+.worker-arm--right {
+  right: 3px;
+}
+
+.worker-leg {
+  --w: 8px;
+  --h: 9px;
+  --d: 10px;
+  --front: #59432d;
+  --back: #38291c;
+  --side: #493321;
+  --top: #79502e;
+  --bottom: #30271f;
+
+  top: 39px;
+  z-index: 2;
+}
+
+.worker-leg--left {
+  left: 11px;
+}
+
+.worker-leg--right {
+  right: 11px;
+}
+
+.worker-tool {
+  position: absolute;
+  z-index: 6;
+  left: 27px;
+  top: 18px;
+  width: 8px;
+  height: 24px;
+  transform-origin: bottom center;
+  transform: rotate(18deg);
+}
+
+.worker-tool--swinging {
+  animation: worker-tool-swing .3s ease-out;
+}
+
+.worker-tool-handle {
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 3px;
+  height: 20px;
+  background: #7a5a35;
+}
+
+.worker-tool-head {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 4px;
+  border-radius: 2px;
+  background: #9aa0a6;
+}
+
+@keyframes worker-tool-swing {
+  0% {
+    transform: rotate(18deg);
+  }
+  45% {
+    transform: rotate(-55deg);
+  }
+  100% {
+    transform: rotate(18deg);
   }
 }
 </style>
