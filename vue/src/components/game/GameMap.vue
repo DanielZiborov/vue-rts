@@ -45,6 +45,8 @@
         :health="unit.health"
         :max-health="unit.maxHealth"
         :attack-range="unit.attackRange ?? 65"
+        :attack-type="unit.attackType"
+        :role="unit.role"
         :attack-animation-id="unit.attackAnimationId ?? 0"
         :hit-animation-id="unit.hitAnimationId ?? 0"
         :selected="selectedUnitIds.includes(unit.id)"
@@ -111,6 +113,8 @@ interface Unit {
   y: number
   direction?: number
   attackRange?: number
+  attackType?: string
+  role?: string
   attackAnimationId?: number
   hitAnimationId?: number
 }
