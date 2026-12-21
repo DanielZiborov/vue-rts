@@ -9,11 +9,19 @@
     <div class="unit-shadow" />
     <UnitHealthBar :health="health" :max-health="maxHealth" />
 
-    <UnitCube
+    <UnitOutfit
         :group-id="groupId"
         :direction="direction || 0"
         :attack-range="attackRange ?? 65"
+        :attack-animation-id="attackAnimationId ?? 0"
     />
+    <div
+        v-if="hitAnimationId"
+        :key="hitAnimationId"
+        class="damage-star"
+    >
+      ✦
+    </div>
 
     <div v-if="selected" class="selection-circle" />
   </div>
@@ -22,7 +30,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import UnitHealthBar from './UnitHealthBar.vue'
-import UnitCube from './UnitCube.vue'
+import UnitOutfit from './UnitOutfit.vue'
 import {
   getEntityAttributes,
   getGroupStyle,
@@ -38,6 +46,8 @@ interface Props {
   selected: boolean
   direction?: number
   attackRange?: number
+  attackAnimationId?: number
+  hitAnimationId?: number
 }
 
 const props = defineProps<Props>()
@@ -96,5 +106,33 @@ const entityAttributes = computed(() => getEntityAttributes(
   border-radius: 50%;
   transform: translateX(-50%);
   pointer-events: none;
+}
+.damage-star {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  top: -12px;
+  color: #ffe66d;
+  font-size: 23px;
+  font-weight: bold;
+  pointer-events: none;
+  animation: damage-star-animation 0.45s ease-out forwards;
+}
+
+@keyframes damage-star-animation {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.3) rotate(0deg);
+  }
+
+  35% {
+    opacity: 1;
+    transform: translate(-50%, -5px) scale(1.3) rotate(35deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -22px) scale(0.7) rotate(75deg);
+  }
 }
 </style>

@@ -52,6 +52,9 @@ export const updateAttack = (state, unit, command, deltaTime, startNextCommand,)
     unit.attackCooldown -= deltaTime
 
     if (unit.attackCooldown <= 0) {
+      unit.attackAnimationId = (unit.attackAnimationId ?? 0) + 1
+      target.hitAnimationId = (target.hitAnimationId ?? 0) + 1
+
       target.health -= unit.attackPower
       unit.attackCooldown = 1 / unit.attackSpeed
 

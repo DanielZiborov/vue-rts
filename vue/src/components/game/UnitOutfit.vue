@@ -1,6 +1,7 @@
 
 <template>
   <div class="unit-cube-scene">
+
     <div
         v-if="!isArcher"
         class="soldier"
@@ -26,7 +27,11 @@
       <div class="arm arm--left" />
       <div class="arm arm--right" />
 
-      <div class="sword">
+      <div
+          :key="attackAnimationId"
+          class="sword"
+          :class="{ 'sword--swinging': attackAnimationId > 0 }"
+      >
         <div class="sword-blade" />
         <div class="sword-guard" />
         <div class="sword-handle" />
@@ -40,6 +45,7 @@
         <div class="back-detail" />
       </div>
     </div>
+
 
     <div
         v-else
@@ -73,7 +79,11 @@
         <div class="bow-string" />
       </div>
 
-      <div class="arrow">
+      <div
+          v-if="attackAnimationId > 0"
+          :key="attackAnimationId"
+          class="arrow arrow--flying"
+      >
         <div class="arrow-head" />
       </div>
     </div>
@@ -87,6 +97,7 @@ const props = defineProps({
   groupId: { type: Number, default: 1 },
   direction: { type: Number, default: 0 },
   attackRange: { type: Number, default: 65 },
+  attackAnimationId: { type: Number, default: 0 },
 })
 
 const direction = computed(() =>
@@ -112,6 +123,8 @@ const isArcher = computed(() => props.attackRange > 65)
   inset: 0;
   --armor: var(--group-color, #4f7cff);
 }
+
+
 
 .helmet {
   position: absolute;
@@ -170,6 +183,7 @@ const isArcher = computed(() => props.attackRange > 65)
   height: 3px;
   background: #a58d5d;
 }
+
 
 .body {
   position: absolute;
@@ -237,6 +251,8 @@ const isArcher = computed(() => props.attackRange > 65)
   border-top: 1px solid #c2a66d;
 }
 
+
+
 .arm {
   position: absolute;
   z-index: 2;
@@ -256,6 +272,8 @@ const isArcher = computed(() => props.attackRange > 65)
   right: 3px;
 }
 
+
+
 .sword {
   position: absolute;
   z-index: 5;
@@ -263,7 +281,9 @@ const isArcher = computed(() => props.attackRange > 65)
   top: 17px;
   width: 8px;
   height: 23px;
-  transform: rotate(-25deg);
+  --sword-rest-angle: -25deg;
+  transform-origin: bottom center;
+  transform: rotate(var(--sword-rest-angle));
 }
 
 .sword-blade {
@@ -295,6 +315,26 @@ const isArcher = computed(() => props.attackRange > 65)
   background: #60432c;
 }
 
+.sword--swinging {
+  animation: sword-swing 0.3s ease-out;
+}
+
+@keyframes sword-swing {
+  0% {
+    transform: rotate(var(--sword-rest-angle));
+  }
+
+  45% {
+    transform: rotate(calc(var(--sword-rest-angle) + 90deg));
+  }
+
+  100% {
+    transform: rotate(var(--sword-rest-angle));
+  }
+}
+
+
+
 .shield {
   position: absolute;
   z-index: 5;
@@ -313,6 +353,8 @@ const isArcher = computed(() => props.attackRange > 65)
   background: var(--armor);
   clip-path: polygon(50% 0, 100% 30%, 50% 100%, 0 30%);
 }
+
+
 
 .back-armor {
   display: none;
@@ -337,35 +379,64 @@ const isArcher = computed(() => props.attackRange > 65)
   background: #82704b;
 }
 
-.soldier--direction-4 .helmet,
-.soldier--direction-4 .body {
-  display: none;
-}
 
-.soldier--direction-4 .back-armor {
+
+.soldier--direction-6 .back-armor {
   display: block;
 }
 
-.soldier--direction-4 .eye {
+.soldier--direction-6 .eye,
+.soldier--direction-6 .face-guard {
   display: none;
 }
 
-.soldier--direction-4 .sword {
-  transform: rotate(25deg);
+
+
+.soldier--direction-0 .helmet,
+.soldier--direction-4 .helmet {
+  left: 13px;
+  width: 14px;
 }
 
-.soldier--direction-0 .shield,
-.soldier--direction-0 .sword,
-.soldier--direction-4 .shield,
-.soldier--direction-4 .sword {
-  opacity: 1;
+.soldier--direction-0 .eye--right,
+.soldier--direction-4 .eye--right {
+  display: none;
 }
+
+.soldier--direction-0 .body,
+.soldier--direction-4 .body {
+  left: 12px;
+  width: 17px;
+}
+
+.soldier--direction-0 .armor-center,
+.soldier--direction-4 .armor-center {
+  display: none;
+}
+
+.soldier--direction-0 .arm--left,
+.soldier--direction-4 .arm--left {
+  left: 8px;
+}
+
+.soldier--direction-0 .arm--right,
+.soldier--direction-4 .arm--right {
+  right: 7px;
+}
+
+
+
+.soldier--direction-4 {
+  transform: scaleX(-1);
+}
+
 
 .archer {
   position: absolute;
   inset: 0;
   --armor: var(--group-color, #4f7cff);
 }
+
 
 .archer-hood {
   position: absolute;
@@ -375,8 +446,12 @@ const isArcher = computed(() => props.attackRange > 65)
   width: 22px;
   height: 21px;
   border-radius: 11px 11px 7px 7px;
-  background: linear-gradient(135deg, #536044, #263b2a);
-  border: 1px solid #18291d;
+  background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--armor), white 18%),
+      color-mix(in srgb, var(--armor), black 35%)
+  );
+  border: 1px solid color-mix(in srgb, var(--armor), black 45%);
 }
 
 .archer-face {
@@ -404,6 +479,8 @@ const isArcher = computed(() => props.attackRange > 65)
 .archer-eye--right {
   right: 3px;
 }
+
+
 
 .archer-body {
   position: absolute;
@@ -444,6 +521,8 @@ const isArcher = computed(() => props.attackRange > 65)
   border: 1px solid #66502c;
 }
 
+
+
 .archer-arm {
   position: absolute;
   z-index: 2;
@@ -464,6 +543,8 @@ const isArcher = computed(() => props.attackRange > 65)
   right: 3px;
   transform: rotate(-15deg);
 }
+
+
 
 .quiver {
   position: absolute;
@@ -497,6 +578,8 @@ const isArcher = computed(() => props.attackRange > 65)
   left: 5px;
   transform: rotate(15deg);
 }
+
+
 
 .bow {
   position: absolute;
@@ -543,15 +626,44 @@ const isArcher = computed(() => props.attackRange > 65)
   border-left: 5px solid #aaaeb4;
 }
 
-.archer--direction-4 .archer-face {
+.arrow--flying {
+  animation: arrow-fly 0.4s ease-out forwards;
+}
+
+@keyframes arrow-fly {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(-35deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(35px, -20px) rotate(-35deg);
+  }
+}
+
+.archer--direction-6 .archer-face {
   display: none;
 }
 
+.archer--direction-0 .archer-hood,
 .archer--direction-4 .archer-hood {
-  background: linear-gradient(135deg, #536044, #263b2a);
+  left: 12px;
+  width: 16px;
 }
 
+.archer--direction-0 .archer-eye--right,
+.archer--direction-4 .archer-eye--right {
+  display: none;
+}
+
+.archer--direction-0 .archer-body,
 .archer--direction-4 .archer-body {
-  background: linear-gradient(90deg, #60452b, #987044, #60452b);
+  left: 12px;
+  width: 17px;
+}
+
+.archer--direction-4 {
+  transform: scaleX(-1);
 }
 </style>

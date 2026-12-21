@@ -1,39 +1,40 @@
+
 <template>
   <div class="iso-map">
     <div
-      v-for="tile in tiles"
-      :key="tile.id"
-      class="iso-tile"
-      :class="[
+        v-for="tile in tiles"
+        :key="tile.id"
+        class="iso-tile"
+        :class="[
         `iso-tile--${tile.type}`,
         { 'iso-tile--alt': (tile.col + tile.row) % 2 !== 0 },
       ]"
-      :style="{
+        :style="{
         left: `${worldToScreenX(tile.x, tile.y)}px`,
         top: `${worldToScreenY(tile.x, tile.y)}px`,
       }"
     />
 
     <GameBuilding
-      v-for="building in buildings"
-      :key="building.id"
-      :building-id="building.id"
-      :group-id="building.groupId"
-      :name="building.name"
-      :health="building.health"
-      :max-health="building.maxHealth"
-      :size="building.size"
-      :selected="building.id === selectedBuildingId"
-      :x="worldToScreenX(building.x, building.y)"
-      :y="worldToScreenY(building.x, building.y)"
-      :style="{
+        v-for="building in buildings"
+        :key="building.id"
+        :building-id="building.id"
+        :group-id="building.groupId"
+        :name="building.name"
+        :health="building.health"
+        :max-health="building.maxHealth"
+        :size="building.size"
+        :selected="building.id === selectedBuildingId"
+        :x="worldToScreenX(building.x, building.y)"
+        :y="worldToScreenY(building.x, building.y)"
+        :style="{
         zIndex: Math.round(
           worldToScreenY(building.x, building.y) +
           (building.size * tileSize) / 4 +
           12,
         ),
       }"
-      @select="$emit('selectBuilding', building.id)"
+        @select="$emit('selectBuilding', building.id)"
     />
 
     <GameUnit
@@ -44,6 +45,8 @@
         :health="unit.health"
         :max-health="unit.maxHealth"
         :attack-range="unit.attackRange ?? 65"
+        :attack-animation-id="unit.attackAnimationId ?? 0"
+        :hit-animation-id="unit.hitAnimationId ?? 0"
         :selected="selectedUnitIds.includes(unit.id)"
         :x="worldToScreenX(unit.x, unit.y)"
         :y="worldToScreenY(unit.x, unit.y)"
@@ -53,9 +56,9 @@
     />
 
     <div
-      v-if="targetPosition"
-      class="target"
-      :style="{
+        v-if="targetPosition"
+        class="target"
+        :style="{
         left: `${worldToScreenX(targetPosition.x, targetPosition.y)}px`,
         top: `${worldToScreenY(targetPosition.x, targetPosition.y)}px`,
       }"
@@ -73,7 +76,6 @@ import { useUnitDirections } from '@/composables/useUnitDirections'
 
 const store = useStore()
 useUnitDirections(store)
-
 
 interface Position {
   x: number
@@ -109,6 +111,8 @@ interface Unit {
   y: number
   direction?: number
   attackRange?: number
+  attackAnimationId?: number
+  hitAnimationId?: number
 }
 
 interface Props {
