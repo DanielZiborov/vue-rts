@@ -55,6 +55,7 @@ import GameMap from './GameMap.vue'
 import GameResult from './GameResult.vue'
 import GameSelectionBox from './GameSelectionBox.vue'
 import FogLayer from './FogLayer.vue'
+import { filterVisibleBuildings, filterVisibleUnits } from '@/store/game/fog'
 import { useGameState } from './useGameState'
 import { useGameLoop } from './useGameLoop'
 import { useSelection } from './useSelection'
@@ -86,6 +87,9 @@ const {
   scenario,
   result,
 } = useGameState(store)
+
+const visibleUnits = computed(() => filterVisibleUnits(store.state.game))
+const visibleBuildings = computed(() => filterVisibleBuildings(store.state.game))
 
 const worldStyle = computed(() => ({
   width: `${viewport.width}px`,
