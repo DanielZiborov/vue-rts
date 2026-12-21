@@ -62,9 +62,9 @@ export function playerGroupOf(state) {
 }
 
 export function getFlag(state, col, row) {
-  const fog = ensureFog(state)
-  const groupFog = ensureGroupFog(fog, playerGroupOf(state))
-  return groupFog.flags[cellKey(col, row)] || FOG_FLAGS.UNKNOWN
+  const flags = state.fog?.groups?.[playerGroupOf(state)]?.flags
+
+  return flags?.[cellKey(col, row)] || FOG_FLAGS.UNKNOWN
 }
 
 export function isCellVisible(state, col, row) {
@@ -77,30 +77,41 @@ export function visionRadiusOf(entity) {
 
 export function recomputeFog(state) {
   const fog = ensureFog(state)
+  let fogChanged = false
   groupIdsOf(state).forEach((groupId) => {
     const groupFog = ensureGroupFog(fog, groupId)
+    const visible = computeVisionCells(state, groupId)
+    let groupChanged = false
+
     Object.keys(groupFog.flags).forEach((key) => {
-      if (groupFog.flags[key] === FOG_FLAGS.VISIBLE) {
+      if (groupFog.flags[key] === FOG_FLAGS.VISIBLE && !visible.has(key)) {
         groupFog.flags[key] = FOG_FLAGS.MEMORY
+        groupChanged = true
       }
     })
 
-    computeVisionCells(state, groupId).forEach((key) => {
-      groupFog.flags[key] = FOG_FLAGS.VISIBLE
+    visible.forEach((key) => {
+      if (groupFog.flags[key] !== FOG_FLAGS.VISIBLE) {
+        groupFog.flags[key] = FOG_FLAGS.VISIBLE
+        groupChanged = true
+      }
     })
 
     ;(state.buildings || []).forEach((building) => {
       if (building.groupId === groupId) return
       const col = Math.round(building.x / TILE_SIZE)
       const row = Math.round(building.y / TILE_SIZE)
-      if (groupFog.flags[cellKey(col, row)] === FOG_FLAGS.VISIBLE) {
+      if (visible.has(cellKey(col, row))) {
         groupFog.rememberedBuildings[building.id] = true
       }
     })
-    groupFog.version += 1
+    if (groupChanged) {
+      groupFog.version += 1
+      fogChanged = true
+    }
   })
 
-  fog.version += 1
+  if (fogChanged) fog.version += 1
   return fog
 }
 
