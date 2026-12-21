@@ -1,5 +1,6 @@
 import { setSelection } from './selection'
 import { syncActiveResources } from './resources'
+import { recomputeFog } from './fog'
 
 export const handleAssignGroup = (state, event) => {
   state.units.forEach(unit => {
@@ -16,4 +17,5 @@ export const handleSelectGroup = (state, event) => {
       .filter(unit => unit.groupId === event.groupId)
       .map(unit => unit.id),
   )
+  recomputeFog(state)
 }

@@ -1,5 +1,6 @@
 import { findUnit } from './units'
 import { syncActiveResources } from './resources'
+import { recomputeFog } from './fog'
 
 export function setSelection(
   state,
@@ -19,6 +20,7 @@ export function setSelection(
     if (building && building.groupId > 0) {
       state.activeGroup = building.groupId
       syncActiveResources(state)
+      recomputeFog(state)
     }
   }
 

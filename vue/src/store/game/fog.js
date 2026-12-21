@@ -1,0 +1,162 @@
+import { MAP_RADIUS, TILE_SIZE } from './terrain'
+import { computeVisionCells, getVisionRadius } from './vision'
+
+export const FOG_FLAGS = {
+  UNKNOWN: 'unknown',
+  MEMORY: 'memory',
+  VISIBLE: 'visible',
+}
+
+const DEFAULT_VISION = 5
+
+function cellKey(col, row) {
+  return `${col}:${row}`
+}
+
+function createGroupFog() {
+  return {
+    flags: {},
+    rememberedBuildings: {},
+    version: 0,
+  }
+}
+
+function groupIdsOf(state) {
+  const ids = new Set([playerGroupOf(state)])
+
+  ;(state.units || []).forEach(unit => ids.add(unit.groupId))
+  ;(state.buildings || []).forEach(building => ids.add(building.groupId))
+
+  return [...ids]
+}
+
+function ensureGroupFog(fog, groupId) {
+  if (!fog.groups[groupId]) fog.groups[groupId] = createGroupFog()
+
+  const groupFog = fog.groups[groupId]
+  if (!groupFog.flags) groupFog.flags = {}
+  if (!groupFog.rememberedBuildings) groupFog.rememberedBuildings = {}
+  if (groupFog.version == null) groupFog.version = 0
+
+  return groupFog
+}
+
+export function ensureFog(state) {
+  if (!state.fog) {
+    state.fog = {
+      groups: {},
+      version: 0,
+    }
+  }
+
+  const fog = state.fog
+  if (!fog.groups) fog.groups = {}
+  if (fog.version == null) fog.version = 0
+  groupIdsOf(state).forEach(groupId => ensureGroupFog(fog, groupId))
+
+  return fog
+}
+
+export function playerGroupOf(state) {
+  return state.activeGroup || 1
+}
+
+export function getFlag(state, col, row) {
+  const flags = state.fog?.groups?.[playerGroupOf(state)]?.flags
+
+  return flags?.[cellKey(col, row)] || FOG_FLAGS.UNKNOWN
+}
+
+export function isCellVisible(state, col, row) {
+  return getFlag(state, col, row) === FOG_FLAGS.VISIBLE
+}
+
+export function visionRadiusOf(entity) {
+  return getVisionRadius(entity)
+}
+
+export function recomputeFog(state) {
+  const fog = ensureFog(state)
+  let fogChanged = false
+  groupIdsOf(state).forEach((groupId) => {
+    const groupFog = ensureGroupFog(fog, groupId)
+    const visible = computeVisionCells(state, groupId)
+    let groupChanged = false
+
+    Object.keys(groupFog.flags).forEach((key) => {
+      if (groupFog.flags[key] === FOG_FLAGS.VISIBLE && !visible.has(key)) {
+        groupFog.flags[key] = FOG_FLAGS.MEMORY
+        groupChanged = true
+      }
+    })
+
+    visible.forEach((key) => {
+      if (groupFog.flags[key] !== FOG_FLAGS.VISIBLE) {
+        groupFog.flags[key] = FOG_FLAGS.VISIBLE
+        groupChanged = true
+      }
+    })
+
+    ;(state.buildings || []).forEach((building) => {
+      if (building.groupId === groupId) return
+      const col = Math.round(building.x / TILE_SIZE)
+      const row = Math.round(building.y / TILE_SIZE)
+      if (visible.has(cellKey(col, row))) {
+        groupFog.rememberedBuildings[building.id] = true
+      }
+    })
+    if (groupChanged) {
+      groupFog.version += 1
+      fogChanged = true
+    }
+  })
+
+  if (fogChanged) fog.version += 1
+  return fog
+}
+
+export function isUnitVisible(state, unit) {
+  if (!unit) return false
+  const player = playerGroupOf(state)
+  if (unit.groupId === player) return true
+  return isCellVisible(
+    state,
+    Math.round(unit.x / TILE_SIZE),
+    Math.round(unit.y / TILE_SIZE),
+  )
+}
+
+export function isBuildingVisible(state, building) {
+  if (!building) return false
+  const player = playerGroupOf(state)
+  if (building.groupId === player) return true
+
+  const col = Math.round(building.x / TILE_SIZE)
+  const row = Math.round(building.y / TILE_SIZE)
+  if (isCellVisible(state, col, row)) return true
+
+  const fog = ensureFog(state)
+  const groupFog = ensureGroupFog(fog, player)
+  return Boolean(groupFog.rememberedBuildings[building.id])
+}
+
+export function filterVisibleUnits(state) {
+  return (state.units || []).filter(unit => isUnitVisible(state, unit))
+}
+
+export function filterVisibleBuildings(state) {
+  return (state.buildings || []).filter(building => isBuildingVisible(state, building))
+}
+
+export function fogStats(state) {
+  const fog = ensureFog(state)
+  const groupFog = ensureGroupFog(fog, playerGroupOf(state))
+  const stats = { unknown: 0, memory: 0, visible: 0 }
+
+  ;(state.terrain || []).forEach((tile) => {
+    const flag = groupFog.flags[cellKey(tile.col, tile.row)] || FOG_FLAGS.UNKNOWN
+    if (stats[flag] !== undefined) stats[flag] += 1
+  })
+
+  return stats
+}

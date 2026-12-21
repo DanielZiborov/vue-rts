@@ -11,8 +11,8 @@
     <div class="world" :style="worldStyle">
       <GameMap
         :tiles="tiles"
-        :buildings="buildings"
-        :units="units"
+        :buildings="visibleBuildings"
+        :units="visibleUnits"
         :selected-unit-ids="selectedUnitIds"
         :selected-building-id="selectedBuildingId"
         :target-position="targetPosition"
@@ -21,6 +21,12 @@
         :tile-size="TILE_SIZE"
         @select-unit="selection.selectUnit"
         @select-building="selection.selectBuilding"
+      />
+
+      <FogLayer
+        :world-to-screen-x="worldToScreenX"
+        :world-to-screen-y="worldToScreenY"
+        :tile-size="TILE_SIZE"
       />
 
       <GameSelectionBox
@@ -75,6 +81,8 @@ import GameMap from './GameMap.vue'
 import GameResult from './GameResult.vue'
 import MarketPanel from './MarketPanel.vue'
 import GameSelectionBox from './GameSelectionBox.vue'
+import FogLayer from './FogLayer.vue'
+import { filterVisibleBuildings, filterVisibleUnits } from '@/store/game/fog'
 import { useGameState } from './useGameState'
 import { useGameLoop } from './useGameLoop'
 import { useSelection } from './useSelection'
@@ -108,6 +116,9 @@ const {
   scenario,
   result,
 } = useGameState(store)
+
+const visibleUnits = computed(() => filterVisibleUnits(store.state.game))
+const visibleBuildings = computed(() => filterVisibleBuildings(store.state.game))
 
 const worldStyle = computed(() => ({
   width: `${viewport.width}px`,
@@ -143,7 +154,7 @@ function enqueue(event: Record<string, unknown>) {
 }
 
 const selection = useSelection({
-  units,
+  units: visibleUnits,
   selectedUnitIds,
   worldToScreenX,
   worldToScreenY,
