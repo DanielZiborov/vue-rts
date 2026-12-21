@@ -13,6 +13,8 @@
         :group-id="groupId"
         :direction="direction ?? 2"
         :attack-range="attackRange ?? 65"
+        :attack-type="attackType"
+        :role="role"
         :attack-animation-id="attackAnimationId ?? 0"
     />
     <div
@@ -46,6 +48,8 @@ interface Props {
   selected: boolean
   direction?: number
   attackRange?: number
+  attackType?: string
+  role?: string
   attackAnimationId?: number
   hitAnimationId?: number
 }

@@ -16,25 +16,25 @@
     />
 
     <GameBuilding
-        v-for="building in buildings"
-        :key="building.id"
-        :building-id="building.id"
-        :group-id="building.groupId"
-        :name="building.name"
-        :health="building.health"
-        :max-health="building.maxHealth"
-        :size="building.size"
-        :selected="building.id === selectedBuildingId"
-        :x="worldToScreenX(building.x, building.y)"
-        :y="worldToScreenY(building.x, building.y)"
-        :style="{
+      v-for="building in buildings"
+      :key="building.id"
+      :building-id="building.id"
+      :group-id="building.groupId"
+      :name="building.name"
+      :health="building.health"
+      :max-health="building.maxHealth"
+      :size="building.size"
+      :selected="building.id === selectedBuildingId"
+      :x="worldToScreenX(building.x, building.y)"
+      :y="worldToScreenY(building.x, building.y)"
+      :style="{
         zIndex: Math.round(
           worldToScreenY(building.x, building.y) +
-          (building.size * tileSize) / 4 +
-          12,
+            (building.size * tileSize) / 4 +
+            12,
         ),
       }"
-        @select="$emit('selectBuilding', building.id)"
+      @select="$emit('selectBuilding', building.id)"
     />
 
     <GameUnit
@@ -45,6 +45,8 @@
         :health="unit.health"
         :max-health="unit.maxHealth"
         :attack-range="unit.attackRange ?? 65"
+        :attack-type="unit.attackType"
+        :role="unit.role"
         :attack-animation-id="unit.attackAnimationId ?? 0"
         :hit-animation-id="unit.hitAnimationId ?? 0"
         :selected="selectedUnitIds.includes(unit.id)"
@@ -111,6 +113,8 @@ interface Unit {
   y: number
   direction?: number
   attackRange?: number
+  attackType?: string
+  role?: string
   attackAnimationId?: number
   hitAnimationId?: number
 }
