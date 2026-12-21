@@ -1,4 +1,5 @@
 import { MAP_RADIUS, TILE_SIZE } from './terrain'
+import { computeVisionCells, getVisionRadius } from './vision'
 
 export const FOG_FLAGS = {
   UNKNOWN: 'unknown',
@@ -45,15 +46,7 @@ export function isCellVisible(state, col, row) {
 }
 
 export function visionRadiusOf(entity) {
-  if (!entity) return DEFAULT_VISION
-  if (entity.isResourceNode) return 0
-  if (entity.size) return Math.max(DEFAULT_VISION, entity.size + 3)
-  return DEFAULT_VISION
-}
-
-function revealCell(fog, col, row) {
-  if (Math.abs(col) > MAP_RADIUS || Math.abs(row) > MAP_RADIUS) return
-  fog.flags[cellKey(col, row)] = FOG_FLAGS.VISIBLE
+  return getVisionRadius(entity)
 }
 
 export function recomputeFog(state) {
@@ -65,29 +58,8 @@ export function recomputeFog(state) {
     if (fog.flags[key] === FOG_FLAGS.VISIBLE) fog.flags[key] = FOG_FLAGS.MEMORY
   })
 
-  const sources = [
-    ...(state.units || [])
-      .filter(unit => unit.groupId === player)
-      .map(unit => ({ x: unit.x, y: unit.y, radius: visionRadiusOf(unit) })),
-    ...(state.buildings || [])
-      .filter(building => building.groupId === player)
-      .map(building => ({ x: building.x, y: building.y, radius: visionRadiusOf(building) })),
-  ]
-
-  sources.forEach((source) => {
-    const centerCol = Math.round(source.x / TILE_SIZE)
-    const centerRow = Math.round(source.y / TILE_SIZE)
-    const radius = Math.max(1, Math.ceil(source.radius))
-
-    for (let col = centerCol - radius; col <= centerCol + radius; col++) {
-      for (let row = centerRow - radius; row <= centerRow + radius; row++) {
-        const deltaX = col - centerCol
-        const deltaY = row - centerRow
-        if (deltaX * deltaX + deltaY * deltaY <= source.radius * source.radius) {
-          revealCell(fog, col, row)
-        }
-      }
-    }
+  computeVisionCells(state, player).forEach((key) => {
+    fog.flags[key] = FOG_FLAGS.VISIBLE
   })
 
   // Запоминаем ранее увиденные чужие здания.
