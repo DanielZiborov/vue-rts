@@ -11,7 +11,7 @@
 
     <UnitOutfit
         :group-id="groupId"
-        :direction="direction || 0"
+        :direction="direction ?? 2"
         :attack-range="attackRange ?? 65"
         :attack-animation-id="attackAnimationId ?? 0"
     />

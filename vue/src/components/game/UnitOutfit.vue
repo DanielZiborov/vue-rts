@@ -95,7 +95,7 @@ import { computed } from 'vue'
 
 const props = defineProps({
   groupId: { type: Number, default: 1 },
-  direction: { type: Number, default: 0 },
+  direction: { type: Number, default: 2 },
   attackRange: { type: Number, default: 65 },
   attackAnimationId: { type: Number, default: 0 },
 })
