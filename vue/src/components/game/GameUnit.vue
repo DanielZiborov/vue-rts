@@ -9,9 +9,18 @@
     <div class="unit-shadow" />
     <UnitHealthBar :health="health" :max-health="maxHealth" />
 
-    <div class="unit-body">
-      <div class="unit-head" />
-      <div class="unit-body-shape" />
+    <UnitOutfit
+        :group-id="groupId"
+        :direction="direction ?? 2"
+        :attack-range="attackRange ?? 65"
+        :attack-animation-id="attackAnimationId ?? 0"
+    />
+    <div
+        v-if="hitAnimationId"
+        :key="hitAnimationId"
+        class="damage-star"
+    >
+      ✦
     </div>
 
     <div v-if="selected" class="selection-circle" />
@@ -21,6 +30,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import UnitHealthBar from './UnitHealthBar.vue'
+import UnitOutfit from './UnitOutfit.vue'
 import {
   getEntityAttributes,
   getGroupStyle,
@@ -34,6 +44,10 @@ interface Props {
   x: number
   y: number
   selected: boolean
+  direction?: number
+  attackRange?: number
+  attackAnimationId?: number
+  hitAnimationId?: number
 }
 
 const props = defineProps<Props>()
@@ -64,7 +78,7 @@ const entityAttributes = computed(() => getEntityAttributes(
   left: 0;
   top: 0;
   width: 40px;
-  height: 50px;
+  height: 54px;
   transform: translate(-50%, -75%);
   cursor: pointer;
   z-index: 10;
@@ -75,43 +89,10 @@ const entityAttributes = computed(() => getEntityAttributes(
   position: absolute;
   left: 50%;
   bottom: 1px;
-  width: 28px;
+  width: 30px;
   height: 12px;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.3);
-  transform: translateX(-50%);
-}
-
-.unit-body {
-  position: absolute;
-  left: 50%;
-  bottom: 5px;
-  width: 24px;
-  height: 36px;
-  transform: translateX(-50%);
-}
-
-.unit-head {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 14px;
-  height: 14px;
-  border: 1px solid #8b6548;
-  border-radius: 50%;
-  background: #d6a77a;
-  transform: translateX(-50%);
-}
-
-.unit-body-shape {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 22px;
-  height: 25px;
-  border: 1px solid color-mix(in srgb, var(--group-color), #101010 35%);
-  border-radius: 8px 8px 4px 4px;
-  background: var(--group-color);
   transform: translateX(-50%);
 }
 
@@ -125,5 +106,33 @@ const entityAttributes = computed(() => getEntityAttributes(
   border-radius: 50%;
   transform: translateX(-50%);
   pointer-events: none;
+}
+.damage-star {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  top: -12px;
+  color: #ffe66d;
+  font-size: 23px;
+  font-weight: bold;
+  pointer-events: none;
+  animation: damage-star-animation 0.45s ease-out forwards;
+}
+
+@keyframes damage-star-animation {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.3) rotate(0deg);
+  }
+
+  35% {
+    opacity: 1;
+    transform: translate(-50%, -5px) scale(1.3) rotate(35deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -22px) scale(0.7) rotate(75deg);
+  }
 }
 </style>
