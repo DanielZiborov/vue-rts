@@ -81,12 +81,12 @@ const stats = computed(() => {
 
 .fog-cell {
   position: absolute;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scale(1.03);
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 
 .fog-cell--unknown {
-  background: rgba(2, 9, 5, 0.93);
+  background: #020905;
 }
 
 .fog-cell--memory {

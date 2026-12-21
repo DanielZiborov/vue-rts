@@ -125,7 +125,7 @@ function enqueue(event: Record<string, unknown>) {
 }
 
 const selection = useSelection({
-  units,
+  units: visibleUnits,
   selectedUnitIds,
   worldToScreenX,
   worldToScreenY,
