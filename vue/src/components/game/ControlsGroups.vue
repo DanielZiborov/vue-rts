@@ -1,5 +1,5 @@
 <template>
-  <div class="controls-section groups-section">
+  <div class="controls-section groups-section" :title="summary">
     <div class="controls-row groups">
       <label for="active-nation">Нация</label>
       <select id="active-nation" :value="activeGroup" @change="selectGroup">
@@ -8,10 +8,6 @@
         </option>
       </select>
     </div>
-    <small>
-      {{ activeNationName }}: {{ groupUnits.length }} персонаж(а) · суммарно HP
-      {{ totalHealth }}
-    </small>
   </div>
 </template>
 
@@ -40,6 +36,10 @@ const totalHealth = computed(() =>
   Math.ceil(groupUnits.value.reduce((sum, unit) => sum + unit.health, 0)),
 )
 
+const summary = computed(() =>
+  `${activeNationName.value}: ${groupUnits.value.length} персонаж(а) · суммарно HP ${totalHealth.value}`,
+)
+
 const selectGroup = (event: Event) => {
   const target = event.target
   if (!(target instanceof HTMLSelectElement))
@@ -54,9 +54,5 @@ const selectGroup = (event: Event) => {
 <style scoped lang="scss">
 .groups select {
   flex: 1;
-}
-
-.groups-section small {
-  display: block;
 }
 </style>

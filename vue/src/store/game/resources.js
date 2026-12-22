@@ -97,6 +97,11 @@ export function getGroupResources(state, groupId) {
   return ensureGroupResources(state, groupId)
 }
 
+export function setGroupMessage(state, groupId, text) {
+  const economy = ensureEconomyState(state)
+  economy.groupMessages[resourceGroupId(state, groupId)] = text
+}
+
 export function syncActiveResources(state) {
   ensureEconomyState(state)
   state.resources = ensureGroupResources(state, state.activeGroup ?? 1)
@@ -113,8 +118,17 @@ export function ensureEconomyState(state) {
       seededScenario: null,
       commission: MARKET_COMMISSION,
       marketId: null,
-      lastMessage: '',
+      groupMessages: {},
+      marketMessages: {},
     }
+  }
+
+  if (!state.economy.groupMessages || typeof state.economy.groupMessages !== 'object') {
+    state.economy.groupMessages = {}
+  }
+
+  if (!state.economy.marketMessages || typeof state.economy.marketMessages !== 'object') {
+    state.economy.marketMessages = {}
   }
 
   // Совместимость со старым одиночным запасом: раскладываем его по нациям.
@@ -295,7 +309,8 @@ export function seedEconomy(state, scenario) {
 
   economy.seededScenario = scenario
   economy.marketId = null
-  economy.lastMessage = ''
+  economy.groupMessages = {}
+  economy.marketMessages = {}
 
   if (state.customScenario) {
     const starting = state.startingResources || {}

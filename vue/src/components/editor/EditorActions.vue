@@ -139,9 +139,4 @@ onMounted(refresh)
   color: #000;
   background: #fff;
 }
-
-.editor-actions .launch {
-  border-color: rgba(114, 255, 114, 0.7);
-  background: rgba(114, 255, 114, 0.16);
-}
 </style>

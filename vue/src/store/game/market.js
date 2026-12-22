@@ -45,7 +45,7 @@ export function exchange(state, giveType, getType, amount, groupId = state.activ
   const pile = getGroupResources(state, tradeGroup)
   pile[giveType] -= quantity
   addResources(state, getType, net, tradeGroup)
-  state.economy.lastMessage =
+  ensureEconomyState(state).marketMessages[tradeGroup] =
     `Рынок (${nationName(tradeGroup)}): ${quantity} ${RESOURCE_TYPES[giveType].name} → ` +
     `${net.toFixed(2)} ${RESOURCE_TYPES[getType].name} ` +
     `(комиссия ${Math.round(commission * 100)}%)`

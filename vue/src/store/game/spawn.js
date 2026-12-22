@@ -10,6 +10,7 @@ import {
   SPAWN_COST,
   formatCost,
   formatMissingResources,
+  setGroupMessage,
   spendResources,
 } from './resources'
 import { UNIT_ROLES, createUnit } from './units'
@@ -82,15 +83,18 @@ export function handleSpawn(state, event) {
 
   const position = findSpawnPosition(state, building)
   if (!position) {
-    if (state.economy) state.economy.lastMessage = 'Нет свободного места для персонажа'
+    if (state.economy) setGroupMessage(state, building.groupId, 'Нет свободного места для персонажа')
     return
   }
 
   if (!spendResources(state, SPAWN_COST, building.groupId)) {
     if (state.economy) {
-      state.economy.lastMessage =
+      setGroupMessage(
+        state,
+        building.groupId,
         `${nationName(building.groupId)}: не хватает ` +
-        formatMissingResources(state, SPAWN_COST, building.groupId)
+        formatMissingResources(state, SPAWN_COST, building.groupId),
+      )
     }
     return
   }
@@ -104,7 +108,10 @@ export function handleSpawn(state, event) {
   )
   state.units.push(unit)
   if (state.economy) {
-    state.economy.lastMessage =
-      `Создан ${unit.roleName.toLowerCase()} (${nationName(building.groupId)}). Списано: ${formatCost(SPAWN_COST)}`
+    setGroupMessage(
+      state,
+      building.groupId,
+      `Создан ${unit.roleName.toLowerCase()} (${nationName(building.groupId)}). Списано: ${formatCost(SPAWN_COST)}`,
+    )
   }
 }

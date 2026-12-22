@@ -1,16 +1,16 @@
 <template>
-  <div class="controls-section economy-panel">
-    <strong>Ресурсы · {{ activeNationName }}</strong>
+  <div class="controls-section economy-panel" :title="summary">
     <div class="resource-chips">
-      <span v-for="type in typeList" :key="type" class="resource-chip">
+      <span
+        v-for="type in typeList"
+        :key="type"
+        class="resource-chip"
+        :title="`${resourceTypes[type].name}: ${resources[type]}`"
+      >
         <span class="resource-icon">{{ resourceTypes[type].icon }}</span>
-        {{ resourceTypes[type].name }}: {{ resources[type] }}
+        {{ resources[type] }}
       </span>
     </div>
-    <small>
-      Объектов с запасом: {{ resourceNodes.length }} · складов: {{ storages.length }}
-    </small>
-    <small v-if="message">{{ message }}</small>
   </div>
 </template>
 
@@ -51,7 +51,9 @@ const storages = computed(() =>
   ),
 )
 
-const message = computed(() => store.state.game.economy?.lastMessage || '')
+const summary = computed(() =>
+  `Ресурсы · ${activeNationName.value}: объектов с запасом ${resourceNodes.value.length} · складов ${storages.value.length}`,
+)
 </script>
 
 <style scoped>

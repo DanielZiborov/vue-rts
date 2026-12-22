@@ -68,7 +68,7 @@
       >
         <span class="side" :class="`side--${nation.id}`">{{ nation.name }}</span>
         <label v-for="type in resourceTypes" :key="`${nation.id}-${type}`">
-          {{ type }}
+          {{ RESOURCE_TYPES[type].name }}
           <input
             type="number"
             min="0"
@@ -93,7 +93,7 @@ const { state, setResource } = useMapEditor()
 
 const selectTool = (tool) => (state.tool = tool)
 
-const resourceTypes = ['wood', 'stone', 'ore', 'gold']
+const resourceTypes = Object.keys(RESOURCE_TYPES)
 
 const nations = Object.values(NATIONS)
 
@@ -148,6 +148,7 @@ const resourceTools = [
 .editor-palette button.active {
   border-color: #72ff72;
   background: rgba(114, 255, 114, 0.16);
+  color: #f5f8f5;
 }
 
 .editor-palette select,

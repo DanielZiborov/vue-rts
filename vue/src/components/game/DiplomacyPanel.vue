@@ -186,14 +186,10 @@ const declareRivalry = (nationId) => {
 
 <style scoped>
 .diplomacy-window {
-  position: absolute;
-  top: 60px;
-  right: 16px;
-  z-index: 2600;
   display: grid;
   gap: 10px;
   width: min(620px, calc(100vw - 32px));
-  max-height: calc(100vh - 32px);
+  max-height: calc(100vh - 140px);
   overflow-y: auto;
   padding: 14px;
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -412,10 +408,8 @@ small {
 
 @media (max-width: 700px) {
   .diplomacy-window {
-    top: 50px;
-    right: 8px;
     width: calc(100vw - 16px);
-    max-height: calc(100vh - 16px);
+    max-height: calc(100vh - 120px);
     padding: 10px;
   }
 }

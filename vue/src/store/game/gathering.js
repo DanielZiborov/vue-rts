@@ -7,6 +7,7 @@ import {
   createStorageRecord,
   ensureEconomyState,
   findNearest,
+  setGroupMessage,
   storageFreeSpace,
 } from './resources'
 import { nationName } from './nations'
@@ -227,8 +228,11 @@ function deposit(state, unit, storage) {
   })
 
   if (delivered > 0) {
-    state.economy.lastMessage =
-      `Рабочий (${nationName(unit.groupId)}) доставил ${Math.round(delivered)} ед. на склад`
+    setGroupMessage(
+      state,
+      unit.groupId,
+      `Рабочий (${nationName(unit.groupId)}) доставил ${Math.round(delivered)} ед. на склад`,
+    )
   }
 
   const remaining = cargoTypes(unit)
@@ -265,8 +269,11 @@ function deposit(state, unit, storage) {
   }
 
   unit.workerState = 'idle'
-  state.economy.lastMessage =
-    `${nationName(unit.groupId)}: склад заполнен — ${remaining.map(resourceName).join(', ')}`
+  setGroupMessage(
+    state,
+    unit.groupId,
+    `${nationName(unit.groupId)}: склад заполнен — ${remaining.map(resourceName).join(', ')}`,
+  )
 }
 
 function updateWorker(state, unit, deltaTime) {
@@ -282,9 +289,12 @@ function updateWorker(state, unit, deltaTime) {
     const storage = deliveryTarget(state, unit)
     if (!storage) {
       unit.workerState = 'idle'
-      state.economy.lastMessage =
+      setGroupMessage(
+        state,
+        unit.groupId,
         `${nationName(unit.groupId)}: склад заполнен — ` +
-        cargoTypes(unit).map(resourceName).join(', ')
+        cargoTypes(unit).map(resourceName).join(', '),
+      )
       return
     }
 
@@ -429,10 +439,13 @@ export function handleBuildingCommand(state, event) {
 
     if (building.isResourceNode) {
       if (building.supply <= 0) {
-        ensureEconomyState(state).lastMessage = 'Объект добычи истощён'
+        setGroupMessage(state, unit.groupId, 'Объект добычи истощён')
       } else if (!orderWorkerToNode(state, unit, building)) {
-        ensureEconomyState(state).lastMessage =
-          `На объекте уже ${MAX_WORKERS_PER_NODE} рабочих`
+        setGroupMessage(
+          state,
+          unit.groupId,
+          `На объекте уже ${MAX_WORKERS_PER_NODE} рабочих`,
+        )
       }
       handled.add(unit.id)
     } else if (
@@ -457,7 +470,7 @@ export function handleBuildingCommand(state, event) {
           unit.workerState = 'deliver'
         }
       } else {
-        ensureEconomyState(state).lastMessage = 'Склад заполнен'
+        setGroupMessage(state, unit.groupId, 'Склад заполнен')
       }
       handled.add(unit.id)
     }

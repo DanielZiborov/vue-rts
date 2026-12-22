@@ -115,7 +115,9 @@ const canTrade = computed(() =>
   availableGive.value >= amount.value,
 )
 
-const message = computed(() => store.state.game.economy?.lastMessage || '')
+const message = computed(() =>
+  store.state.game.economy?.marketMessages?.[tradeGroup.value] || '',
+)
 
 const popupStyle = computed(() => {
   const width = 320

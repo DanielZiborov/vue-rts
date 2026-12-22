@@ -2,37 +2,35 @@
   <aside class="save-panel">
     <div class="save-panel-header">
       <strong>Сохранения</strong>
-      <button type="button" class="collapse" @click="collapsed = !collapsed">
-        {{ collapsed ? 'Открыть' : 'Свернуть' }}
+      <button type="button" class="save-close" aria-label="Закрыть" @click="$emit('close')">
+        ×
       </button>
     </div>
 
-    <template v-if="!collapsed">
-      <label class="save-name">
-        Название
-        <input v-model="slotName" type="text" maxlength="24">
-      </label>
+    <label class="save-name">
+      Название
+      <input v-model="slotName" type="text" maxlength="24">
+    </label>
 
-      <div v-for="slot in slots" :key="slot.number" class="save-slot">
-        <span class="save-slot-title">
-          {{ slot.number }}. {{ slot.info ? slot.info.name : 'пусто' }}
-        </span>
-        <span v-if="slot.info" class="save-slot-date">
-          {{ formatDate(slot.info.savedAt) }}
-        </span>
-        <span class="save-slot-actions">
-          <button type="button" @click="save(slot.number)">Сохранить</button>
-          <button type="button" :disabled="!slot.info" @click="load(slot.number)">
-            Загрузить
-          </button>
-          <button type="button" :disabled="!slot.info" @click="remove(slot.number)">
-            ✕
-          </button>
-        </span>
-      </div>
+    <div v-for="slot in slots" :key="slot.number" class="save-slot">
+      <span class="save-slot-title">
+        {{ slot.number }}. {{ slot.info ? slot.info.name : 'пусто' }}
+      </span>
+      <span v-if="slot.info" class="save-slot-date">
+        {{ formatDate(slot.info.savedAt) }}
+      </span>
+      <span class="save-slot-actions">
+        <button type="button" @click="save(slot.number)">Сохранить</button>
+        <button type="button" :disabled="!slot.info" @click="load(slot.number)">
+          Загрузить
+        </button>
+        <button type="button" :disabled="!slot.info" @click="remove(slot.number)">
+          ✕
+        </button>
+      </span>
+    </div>
 
-      <small v-if="message">{{ message }}</small>
-    </template>
+    <small v-if="message">{{ message }}</small>
   </aside>
 </template>
 
@@ -47,8 +45,9 @@ import {
   saveGameToSlot,
 } from '@/store/saveGame'
 
+defineEmits(['close'])
+
 const store = useStore()
-const collapsed = ref(false)
 const slotName = ref('Моя игра')
 const saved = ref([])
 const message = ref('')
@@ -96,25 +95,27 @@ function formatDate(timestamp) {
 
 <style scoped>
 .save-panel {
-  position: absolute;
-  right: 16px;
-  top: 16px;
   display: grid;
   gap: 8px;
-  width: min(300px, calc(100vw - 32px));
+  width: min(320px, calc(100vw - 32px));
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
   padding: 12px;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 12px;
   background: rgba(8, 15, 11, 0.9);
   color: #eef5ee;
   font: 12px/1.4 Arial, sans-serif;
-  z-index: 2400;
 }
 
 .save-panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.save-panel-header strong {
+  color: #b7ffc1;
 }
 
 .save-panel button {
@@ -125,6 +126,14 @@ function formatDate(timestamp) {
   color: #f5f8f5;
   font: inherit;
   cursor: pointer;
+}
+
+.save-panel .save-close {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
 }
 
 .save-panel button:hover:not(:disabled) {

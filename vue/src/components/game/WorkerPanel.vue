@@ -3,19 +3,36 @@
     <strong>Рабочие и добыча</strong>
 
     <div class="controls-row">
-      <button type="button" @click="hireWorker">
+      <button
+        type="button"
+        :disabled="!canHireWorker"
+        :title="hireTitle"
+        @click="hireWorker"
+      >
         Нанять рабочего ({{ workerCost.gold }} золота)
       </button>
     </div>
 
     <div class="controls-row">
-      <button type="button" :disabled="!canConvert" @click="convertSelected">
+      <button
+        type="button"
+        :disabled="!canConvertSelected"
+        :title="convertTitle"
+        @click="convertSelected"
+      >
         Сделать выбранных рабочими ({{ convertCost.gold }} золота)
       </button>
-      <button type="button" :disabled="!workers.length" @click="assignNearest">
+      <button
+        type="button"
+        :disabled="!canAssignNearest"
+        :title="assignTitle"
+        @click="assignNearest"
+      >
         Добывать ближайшее
       </button>
     </div>
+
+    <small v-if="hint">{{ hint }}</small>
 
     <div v-if="workerCargo.length" class="worker-cargo">
       <small>Груз выбранных рабочих</small>
@@ -34,6 +51,7 @@ import { computed } from 'vue'
 import { useStore } from 'vuex'
 import {
   CONVERT_WORKER_COST,
+  MAX_WORKERS_PER_NODE,
   applyWorkerProfile,
   createWorker,
   orderWorkerToNode,
@@ -41,7 +59,8 @@ import {
 import {
   RESOURCE_TYPES,
   WORKER_COST,
-  ensureEconomyState,
+  getGroupResources,
+  setGroupMessage,
   spendResources,
 } from '@/store/game/resources'
 import { nationName } from '@/store/game/nations'
@@ -92,14 +111,68 @@ const nodes = computed(() =>
   ),
 )
 
+const gold = computed(() => {
+  const pile = getGroupResources(store.state.game, activeGroup.value)
+  return Math.floor(Number(pile.gold || 0))
+})
+
+const canHireWorker = computed(() => gold.value >= workerCost.gold)
+
+const hireTitle = computed(() =>
+  canHireWorker.value ? '' : `Не хватает золота: ${workerCost.gold - gold.value}`,
+)
+
+const canConvertSelected = computed(() =>
+  canConvert.value && gold.value >= convertCost.gold,
+)
+
+const convertTitle = computed(() => {
+  if (!canConvert.value)
+    return 'Выберите персонажа, чтобы сделать его рабочим'
+  if (gold.value < convertCost.gold)
+    return `Не хватает золота: ${convertCost.gold - gold.value}`
+  return ''
+})
+
+const hasFreeNode = computed(() =>
+  nodes.value.some((node) => {
+    const busy = (store.state.game.units || []).filter(
+      unit => unit.worker && unit.gatherNodeId === node.id,
+    ).length
+    return busy < MAX_WORKERS_PER_NODE
+  }),
+)
+
+const canAssignNearest = computed(() =>
+  workers.value.length > 0 && nodes.value.length > 0 && hasFreeNode.value,
+)
+
+const assignTitle = computed(() => {
+  if (!workers.value.length)
+    return 'Сначала наймите рабочего'
+  if (!nodes.value.length)
+    return 'Нет доступных объектов ресурсов с запасом'
+  if (!hasFreeNode.value)
+    return `На всех объектах уже максимум рабочих (${MAX_WORKERS_PER_NODE})`
+  return ''
+})
+
+const hint = computed(() => {
+  if (canConvert.value && gold.value < convertCost.gold)
+    return convertTitle.value
+  if (gold.value < workerCost.gold)
+    return hireTitle.value
+  if (!canAssignNearest.value)
+    return assignTitle.value
+  return ''
+})
+
 function setMessage(text) {
-  ensureEconomyState(store.state.game)
-  store.state.game.economy.lastMessage = text
+  setGroupMessage(store.state.game, store.state.game.activeGroup, text)
 }
 
 function hireWorker() {
   const state = store.state.game
-  ensureEconomyState(state)
   if (!spendResources(state, workerCost, state.activeGroup)) {
     setMessage(`${nationName(state.activeGroup)}: недостаточно золота для найма рабочего`)
     return
@@ -117,7 +190,6 @@ function hireWorker() {
 
 function convertSelected() {
   const state = store.state.game
-  ensureEconomyState(state)
   const candidates = selectedUnits.value.filter(
     unit => !unit.worker && unit.groupId === state.activeGroup,
   )

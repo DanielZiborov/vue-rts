@@ -5,6 +5,7 @@ import {
   ensureStorage,
   formatCost,
   formatMissingResources,
+  setGroupMessage,
   spendResources,
 } from './resources'
 import { nationName } from './nations'
@@ -22,16 +23,19 @@ export function handleBuild(state, event) {
   const gridY = Math.round(event.position.y / TILE_SIZE - offset)
 
   if (!canBuildAt(state, event.buildingType, gridX, gridY)) {
-    if (state.economy) state.economy.lastMessage = 'Здесь нельзя построить здание'
+    if (state.economy) setGroupMessage(state, event.groupId, 'Здесь нельзя построить здание')
     return
   }
 
   const cost = BUILD_COSTS[event.buildingType]
   if (cost && !spendResources(state, cost, event.groupId)) {
     if (state.economy) {
-      state.economy.lastMessage =
+      setGroupMessage(
+        state,
+        event.groupId,
         `${nationName(event.groupId)}: не хватает ` +
-        formatMissingResources(state, cost, event.groupId)
+        formatMissingResources(state, cost, event.groupId),
+      )
     }
     return
   }
@@ -47,9 +51,13 @@ export function handleBuild(state, event) {
   state.buildings.push(building)
   state.buildMode = null
   if (state.economy) {
-    state.economy.lastMessage = cost
-      ? `Построено: ${definition.name} (${nationName(event.groupId)}). Списано: ${formatCost(cost)}`
-      : `Построено: ${definition.name} (${nationName(event.groupId)})`
+    setGroupMessage(
+      state,
+      event.groupId,
+      cost
+        ? `Построено: ${definition.name} (${nationName(event.groupId)}). Списано: ${formatCost(cost)}`
+        : `Построено: ${definition.name} (${nationName(event.groupId)})`,
+    )
   }
 }
 
