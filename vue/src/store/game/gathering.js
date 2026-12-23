@@ -1,5 +1,12 @@
 import { applyUnitRole, createUnit, findUnit } from './units'
 import { orderUnits } from './commands'
+import { getPath } from './pathfinding'
+import { TILE_SIZE } from './terrain'
+import {
+  getBuildingCollisionShape,
+  isMovementBlocked,
+} from './buildingCollision'
+import { pushPositionOutOfFootprint } from './collision'
 import {
   RESOURCE_KEYS,
   RESOURCE_TYPES,
@@ -18,7 +25,8 @@ export const WORKER_SPEED = 55
 export const CONVERT_WORKER_COST = { gold: 10 }
 export const MAX_WORKERS_PER_NODE = 3
 export const UNIT_MIN_DISTANCE = 36
-export const GATHER_RADIUS = 82
+export const GATHER_RADIUS = 96
+export const GATHER_SLOT_OFFSET = 46
 
 const EPSILON = 1e-6
 
@@ -33,6 +41,8 @@ export function applyWorkerProfile(unit, workerState = 'idle') {
   if (unit.gatherNodeId === undefined) unit.gatherNodeId = null
   if (unit.gatherSlot === undefined) unit.gatherSlot = null
   if (unit.deliverStorageId === undefined) unit.deliverStorageId = null
+  if (unit.workerPath === undefined) unit.workerPath = []
+  if (unit.workerPathKey === undefined) unit.workerPathKey = null
   unit.speed = WORKER_SPEED
   stopCommands(unit)
   return unit
@@ -132,21 +142,52 @@ function freeGatherSlot(state, nodeId, exceptId = null) {
   return null
 }
 
+const GATHER_SLOT_ANGLES = [-Math.PI / 2, Math.PI, 0]
+const DELIVERY_SLOTS_PER_RING = 12
+const DELIVERY_SLOT_ANGLE_STEP = Math.PI * 2 / DELIVERY_SLOTS_PER_RING
+const DELIVERY_RING_SPACING = UNIT_MIN_DISTANCE + 12
+
+function gatherRadius(building) {
+  return Math.max(
+    GATHER_RADIUS,
+    building.size * TILE_SIZE / 2 + GATHER_SLOT_OFFSET,
+  )
+}
+
 function gatherPosition(node, slot) {
-  const angle = -Math.PI / 2 +
-    (slot || 0) * (Math.PI * 2 / MAX_WORKERS_PER_NODE)
+  const angle = GATHER_SLOT_ANGLES[slot] ?? GATHER_SLOT_ANGLES[0]
+  const radius = gatherRadius(node)
   return {
-    x: node.x + Math.cos(angle) * GATHER_RADIUS,
-    y: node.y + Math.sin(angle) * GATHER_RADIUS,
+    x: node.x + Math.cos(angle) * radius,
+    y: node.y + Math.sin(angle) * radius,
   }
 }
 
-function deliveryPosition(storage, unit) {
-  const slot = Math.abs(unit.id || 0) % 4
-  const angle = -Math.PI / 2 + slot * (Math.PI / 2)
+function deliverySlot(state, unit) {
+  let index = 0
+
+  ;(state.units || []).forEach((item) => {
+    if (
+      item.worker &&
+      item.groupId === unit.groupId &&
+      item.id < unit.id
+    ) {
+      index++
+    }
+  })
+
+  return index
+}
+
+function deliveryPosition(state, storage, unit) {
+  const slot = deliverySlot(state, unit)
+  const ring = Math.floor(slot / DELIVERY_SLOTS_PER_RING)
+  const angle = -Math.PI / 2 +
+    (slot % DELIVERY_SLOTS_PER_RING) * DELIVERY_SLOT_ANGLE_STEP
+  const radius = gatherRadius(storage) + ring * DELIVERY_RING_SPACING
   return {
-    x: storage.x + Math.cos(angle) * GATHER_RADIUS,
-    y: storage.y + Math.sin(angle) * GATHER_RADIUS,
+    x: storage.x + Math.cos(angle) * radius,
+    y: storage.y + Math.sin(angle) * radius,
   }
 }
 
@@ -160,6 +201,8 @@ function stopCommands(unit) {
   unit.commandQueue = []
   unit.path = []
   unit.target = null
+  unit.workerPath = []
+  unit.workerPathKey = null
 }
 
 function claimGatherSlot(state, unit, node) {
@@ -187,19 +230,88 @@ export function orderWorkerToNode(state, unit, node) {
   return true
 }
 
-function moveToward(unit, target, deltaTime, arriveDistance = 1) {
-  const deltaX = target.x - unit.x
-  const deltaY = target.y - unit.y
-  const distance = Math.hypot(deltaX, deltaY)
-  if (distance <= arriveDistance) return true
+function moveWorkerToward(
+  state,
+  unit,
+  target,
+  deltaTime,
+  arriveDistance = 1,
+) {
+  const distanceToTarget = Math.hypot(target.x - unit.x, target.y - unit.y)
+  if (distanceToTarget <= arriveDistance) {
+    unit.workerPath = []
+    unit.workerPathKey = null
+    return true
+  }
 
-  const step = unit.speed * deltaTime
-  const travel = Math.min(step, distance - arriveDistance)
-  if (travel <= 0) return true
+  const key = `${Math.round(target.x * 100)}:${Math.round(target.y * 100)}`
+  if (
+    unit.workerPathKey !== key ||
+    !Array.isArray(unit.workerPath)
+  ) {
+    const path = getPath(state, unit, target)
+    if (path === null) {
+      unit.workerPath = []
+      unit.workerPathKey = null
+      return false
+    }
 
-  unit.x += (deltaX / distance) * travel
-  unit.y += (deltaY / distance) * travel
-  return distance - travel <= arriveDistance + EPSILON
+    unit.workerPathKey = key
+    unit.workerPath = path
+
+    if (!path.length) {
+      unit.workerPathKey = null
+      return true
+    }
+  }
+
+  let remaining = unit.speed * deltaTime
+  let arrived = false
+
+  while (remaining > 0 && unit.workerPath.length > 0) {
+    const nextPoint = unit.workerPath[0]
+    const deltaX = nextPoint.x - unit.x
+    const deltaY = nextPoint.y - unit.y
+    const distance = Math.hypot(deltaX, deltaY)
+
+    if (distance <= EPSILON) {
+      unit.workerPath.shift()
+      if (!unit.workerPath.length) arrived = true
+      continue
+    }
+
+    const travel = Math.min(remaining, distance)
+    const nextPosition = travel >= distance
+      ? nextPoint
+      : {
+          x: unit.x + (deltaX / distance) * travel,
+          y: unit.y + (deltaY / distance) * travel,
+        }
+    const start = { x: unit.x, y: unit.y }
+
+    if (isMovementBlocked(state, unit, start, nextPosition)) {
+      unit.workerPathKey = null
+      unit.workerPath = []
+      break
+    }
+
+    unit.x = nextPosition.x
+    unit.y = nextPosition.y
+    remaining -= travel
+
+    if (travel >= distance - EPSILON) {
+      unit.workerPath.shift()
+      if (!unit.workerPath.length) arrived = true
+    }
+  }
+
+  if (arrived) {
+    unit.workerPath = []
+    unit.workerPathKey = null
+    return true
+  }
+
+  return false
 }
 
 function nearestNode(state, unit) {
@@ -299,7 +411,15 @@ function updateWorker(state, unit, deltaTime) {
     }
 
     unit.deliverStorageId = storage.id
-    if (moveToward(unit, deliveryPosition(storage, unit), deltaTime, 2)) {
+    if (
+      moveWorkerToward(
+        state,
+        unit,
+        deliveryPosition(state, storage, unit),
+        deltaTime,
+        2,
+      )
+    ) {
       deposit(state, unit, storage)
     }
     return
@@ -338,7 +458,7 @@ function updateWorker(state, unit, deltaTime) {
   }
 
   unit.workerState = 'gather'
-  if (!moveToward(unit, gatherPosition(node, unit.gatherSlot), deltaTime)) return
+  if (!moveWorkerToward(state, unit, gatherPosition(node, unit.gatherSlot), deltaTime)) return
 
   const amount = Math.min(
     GATHER_RATE * deltaTime,
@@ -395,6 +515,28 @@ function applyUnitSeparation(state) {
       }
     }
   }
+
+  const shapes = (state.buildings || []).map(building =>
+    getBuildingCollisionShape(building),
+  )
+
+  units.forEach((unit) => {
+    let resolved = unit
+
+    for (let pass = 0; pass < 2; pass++) {
+      shapes.forEach((shape) => {
+        resolved = pushPositionOutOfFootprint(
+          resolved,
+          shape,
+          shape.clearance + 1,
+          (shape.cornerClearance ?? shape.clearance) + 1,
+        )
+      })
+    }
+
+    unit.x = resolved.x
+    unit.y = resolved.y
+  })
 }
 
 export function tickGathering(state, deltaTime) {
@@ -477,7 +619,17 @@ export function handleBuildingCommand(state, event) {
   }
 
   const rest = unitIds.filter(id => !handled.has(id))
-  if (rest.length && building.groupId > 0) {
+  if (rest.length && building.groupId === activeGroup) {
+    const destination = event.destination &&
+      Number.isFinite(event.destination.x) &&
+      Number.isFinite(event.destination.y)
+      ? event.destination
+      : { x: building.x, y: building.y }
+    orderUnits(state, rest, {
+      type: 'move',
+      destination,
+    }, event.append)
+  } else if (rest.length && building.groupId > 0) {
     orderUnits(state, rest, {
       type: 'attack',
       targetType: 'building',

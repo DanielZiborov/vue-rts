@@ -29,6 +29,7 @@
 
     <div v-if="hasSelection" class="hud-card hud-selection">
       <ControlsSelectedBuilding />
+      <UnitPanel v-if="canRecruit" />
       <ControlsSelectedUnits />
       <ControlsSelfDestruct />
     </div>
@@ -38,13 +39,6 @@
         ×
       </button>
       <ControlsBuild />
-    </div>
-
-    <div v-if="activePanel === 'army'" class="hud-card hud-panel">
-      <button type="button" class="hud-panel-close" aria-label="Закрыть" @click="closePanel">
-        ×
-      </button>
-      <UnitPanel />
     </div>
 
     <div v-if="activePanel === 'workers'" class="hud-card hud-panel">
@@ -78,12 +72,12 @@ import ResourcePanel from './ResourcePanel.vue'
 import SaveLoadPanel from './SaveLoadPanel.vue'
 import WorkerPanel from './WorkerPanel.vue'
 import UnitPanel from './UnitPanel.vue'
+import { canSpawnUnits } from '@/store/game/buildings'
 import { useEconomy } from '@/composables/useEconomy'
 import { useGathering } from '@/composables/useGathering'
 
 const tabs = [
   { id: 'build', label: 'Строительство' },
-  { id: 'army', label: 'Армия' },
   { id: 'workers', label: 'Рабочие' },
   { id: 'diplomacy', label: 'Политика' },
   { id: 'saves', label: 'Сохранения' },
@@ -99,6 +93,9 @@ const isPaused = computed(() => store.state.game.isPaused as boolean)
 const selectedUnitIds = computed(() => store.state.game.selectedUnitIds as number[])
 const selectedBuilding = computed(() => store.getters['game/selectedBuilding'])
 const hasSelection = computed(() => selectedUnitIds.value.length > 0 || !!selectedBuilding.value)
+const canRecruit = computed(() =>
+  canSpawnUnits(selectedBuilding.value, activeGroup.value),
+)
 
 useEconomy(store)
 useGathering(store)

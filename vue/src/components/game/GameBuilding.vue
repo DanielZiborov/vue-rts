@@ -16,7 +16,6 @@
       <div class="roof-right"></div>
     </div>
     <BuildingHealthBar :health="health" :max-health="maxHealth" />
-    <div v-if="selected" class="building-selection" />
     </template>
   </div>
 </template>
@@ -104,7 +103,7 @@ const entityAttributes = computed(() => getEntityAttributes(
   position: absolute;
   width: 280px;
   height: 250px;
-  transform-origin: center;
+  transform-origin: 50% 72%;
   pointer-events: none;
   cursor: pointer;
   z-index: 4;
@@ -115,18 +114,6 @@ const entityAttributes = computed(() => getEntityAttributes(
 .roof-left,
 .roof-right {
   pointer-events: auto;
-}
-.building-selection {
-  position: absolute;
-  left: 50%;
-  top: 125px;
-  width: 236px;
-  height: 118px;
-  border: 3px solid var(--group-color);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-  transform: translateX(-50%);
-  pointer-events: none;
-  z-index: 7;
 }
 
 .building-wall {

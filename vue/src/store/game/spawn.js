@@ -8,13 +8,16 @@ import {
 } from './buildingCollision'
 import {
   SPAWN_COST,
+  WORKER_COST,
   formatCost,
   formatMissingResources,
   setGroupMessage,
   spendResources,
 } from './resources'
 import { UNIT_ROLES, createUnit } from './units'
+import { createWorker } from './gathering'
 import { nationName } from './nations'
+import { canSpawnUnits } from './buildings'
 
 export const SPAWN_BUILDING_CLEARANCE = 24
 
@@ -75,11 +78,12 @@ export function handleSpawn(state, event) {
   const building = state.buildings.find(item =>
     item.id === event.buildingId &&
     item.groupId === state.activeGroup &&
-    item.type === 'barracks',
+    canSpawnUnits(item),
   )
   if (!building) return
 
-  const role = UNIT_ROLES[event.role] ? event.role : 'melee'
+  const role = event.role === 'worker' ? 'worker' : UNIT_ROLES[event.role] ? event.role : 'melee'
+  const cost = role === 'worker' ? WORKER_COST : SPAWN_COST
 
   const position = findSpawnPosition(state, building)
   if (!position) {
@@ -87,31 +91,33 @@ export function handleSpawn(state, event) {
     return
   }
 
-  if (!spendResources(state, SPAWN_COST, building.groupId)) {
+  if (!spendResources(state, cost, building.groupId)) {
     if (state.economy) {
       setGroupMessage(
         state,
         building.groupId,
         `${nationName(building.groupId)}: не хватает ` +
-        formatMissingResources(state, SPAWN_COST, building.groupId),
+        formatMissingResources(state, cost, building.groupId),
       )
     }
     return
   }
 
-  const unit = createUnit(
-    state.nextUnitId++,
-    building.groupId,
-    position.x,
-    position.y,
-    role,
-  )
-  state.units.push(unit)
+  const unit = role === 'worker'
+    ? createWorker(state, building.groupId, position.x, position.y)
+    : createUnit(
+      state.nextUnitId++,
+      building.groupId,
+      position.x,
+      position.y,
+      role,
+    )
+  if (role !== 'worker') state.units.push(unit)
   if (state.economy) {
     setGroupMessage(
       state,
       building.groupId,
-      `Создан ${unit.roleName.toLowerCase()} (${nationName(building.groupId)}). Списано: ${formatCost(SPAWN_COST)}`,
+      `Создан ${unit.roleName.toLowerCase()} (${nationName(building.groupId)}). Списано: ${formatCost(cost)}`,
     )
   }
 }

@@ -1,31 +1,32 @@
 <template>
-  <div class="controls-section unit-panel">
+  <div v-if="building" class="controls-section unit-panel">
     <strong>Армия</strong>
     <div class="controls-row">
       <button
         v-for="option in options"
         :key="option.role"
         type="button"
-        :disabled="!barracks || !option.affordable"
+        :disabled="!option.affordable"
         :title="buttonTitle(option)"
         @click="buyUnit(option.role)"
       >
         <span>{{ option.label }}</span>
         <span class="unit-cost">
-          <span v-for="item in cost" :key="item.key">{{ item.icon }}{{ item.amount }}</span>
+          <span v-for="item in option.cost" :key="item.key">{{ item.icon }}{{ item.amount }}</span>
         </span>
       </button>
     </div>
-    <small v-if="!barracks">Нужна казарма</small>
-    <small v-else-if="!affordable">Не хватает: {{ missing }}</small>
+    <small v-if="!anyAffordable">Не хватает: {{ missing }}</small>
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
 import { useStore } from 'vuex'
+import { canSpawnUnits } from '@/store/game/buildings'
 import {
   SPAWN_COST,
+  WORKER_COST,
   canAfford,
   costItems,
   formatMissingResources,
@@ -33,48 +34,56 @@ import {
 import { UNIT_ROLES } from '@/store/game/units'
 
 const store = useStore()
-const cost = costItems(SPAWN_COST)
-const affordable = computed(() => canAfford(store.state.game, SPAWN_COST))
 const missing = computed(() => formatMissingResources(store.state.game, SPAWN_COST))
 
 const options = computed(() =>
-  ['melee', 'ranged'].map(role => ({
-    role,
-    label: `Купить: ${UNIT_ROLES[role].roleName.toLowerCase()}`,
-    affordable: affordable.value,
+  [
+    {
+      role: 'melee',
+      label: `Купить: ${UNIT_ROLES.melee.roleName.toLowerCase()}`,
+      cost: SPAWN_COST,
+    },
+    {
+      role: 'ranged',
+      label: `Купить: ${UNIT_ROLES.ranged.roleName.toLowerCase()}`,
+      cost: SPAWN_COST,
+    },
+    {
+      role: 'worker',
+      label: 'Нанять рабочего',
+      cost: WORKER_COST,
+    },
+  ].map((option) => ({
+    ...option,
+    cost: costItems(option.cost),
+    affordable: canAfford(store.state.game, option.cost),
+    missing: formatMissingResources(store.state.game, option.cost),
   })),
 )
 
-const barracks = computed(() => {
+const anyAffordable = computed(() =>
+  options.value.some(option => option.affordable),
+)
+
+const building = computed(() => {
   const state = store.state.game
   const selected = store.getters['game/selectedBuilding']
-  if (
-    selected &&
-    selected.type === 'barracks' &&
-    selected.groupId === state.activeGroup
-  ) {
-    return selected
-  }
-
-  return (state.buildings || []).find(
-    building =>
-      building.type === 'barracks' &&
-      building.groupId === state.activeGroup,
-  ) || null
+  return canSpawnUnits(selected, state.activeGroup) ? selected : null
 })
 
 const buttonTitle = (option) => {
-  if (!barracks.value) return 'Сначала постройте казарму'
-  if (!option.affordable) return `Не хватает: ${missing.value}`
+  if (!building.value) return 'Выберите казарму или пост'
+  if (!option.affordable) return `Не хватает: ${option.missing}`
   return ''
 }
 
 function buyUnit(role) {
-  if (!barracks.value || !affordable.value) return
+  const option = options.value.find(item => item.role === role)
+  if (!building.value || !option?.affordable) return
 
   store.commit('events/enqueue', {
     type: 'spawn',
-    buildingId: barracks.value.id,
+    buildingId: building.value.id,
     role,
   })
 }

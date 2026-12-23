@@ -5,17 +5,6 @@
     <div class="controls-row">
       <button
         type="button"
-        :disabled="!canHireWorker"
-        :title="hireTitle"
-        @click="hireWorker"
-      >
-        Нанять рабочего ({{ workerCost.gold }} золота)
-      </button>
-    </div>
-
-    <div class="controls-row">
-      <button
-        type="button"
         :disabled="!canConvertSelected"
         :title="convertTitle"
         @click="convertSelected"
@@ -33,32 +22,20 @@
     </div>
 
     <small v-if="hint">{{ hint }}</small>
-
-    <div v-if="workerCargo.length" class="worker-cargo">
-      <small>Груз выбранных рабочих</small>
-      <div v-for="line in workerCargo" :key="line.id" class="worker-cargo-row">
-        <span class="worker-cargo-id">Рабочий #{{ line.id }}</span>
-        <span v-for="item in line.items" :key="item.key" class="worker-cargo-item">
-          {{ item.icon }} {{ item.name }}: {{ item.amount }}
-        </span>
-      </div>
-    </div>
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
 import { useStore } from 'vuex'
+import { canSpawnUnits } from '@/store/game/buildings'
 import {
   CONVERT_WORKER_COST,
   MAX_WORKERS_PER_NODE,
   applyWorkerProfile,
-  createWorker,
   orderWorkerToNode,
 } from '@/store/game/gathering'
 import {
-  RESOURCE_TYPES,
-  WORKER_COST,
   getGroupResources,
   setGroupMessage,
   spendResources,
@@ -66,10 +43,15 @@ import {
 import { nationName } from '@/store/game/nations'
 
 const store = useStore()
-const workerCost = WORKER_COST
 const convertCost = CONVERT_WORKER_COST
 
 const activeGroup = computed(() => store.state.game.activeGroup || 1)
+
+const hasSpawnBuilding = computed(() =>
+  (store.state.game.buildings || []).some(building =>
+    canSpawnUnits(building, activeGroup.value),
+  ),
+)
 
 const workers = computed(() =>
   (store.state.game.units || []).filter(
@@ -88,23 +70,6 @@ const canConvert = computed(() =>
   selectedUnits.value.some(unit => !unit.worker),
 )
 
-const workerCargo = computed(() =>
-  selectedUnits.value
-    .filter(unit => unit.worker && unit.cargo)
-    .map(unit => ({
-      id: unit.id,
-      items: Object.entries(RESOURCE_TYPES)
-        .map(([key, info]) => ({
-          key,
-          icon: info.icon,
-          name: info.name,
-          amount: Math.floor(Number(unit.cargo[key] || 0)),
-        }))
-        .filter(item => item.amount > 0),
-    }))
-    .filter(line => line.items.length),
-)
-
 const nodes = computed(() =>
   (store.state.game.buildings || []).filter(
     building => building.isResourceNode && building.supply > 0,
@@ -116,17 +81,13 @@ const gold = computed(() => {
   return Math.floor(Number(pile.gold || 0))
 })
 
-const canHireWorker = computed(() => gold.value >= workerCost.gold)
-
-const hireTitle = computed(() =>
-  canHireWorker.value ? '' : `Не хватает золота: ${workerCost.gold - gold.value}`,
-)
-
 const canConvertSelected = computed(() =>
-  canConvert.value && gold.value >= convertCost.gold,
+  canConvert.value && hasSpawnBuilding.value && gold.value >= convertCost.gold,
 )
 
 const convertTitle = computed(() => {
+  if (!hasSpawnBuilding.value)
+    return 'Нужна казарма или пост'
   if (!canConvert.value)
     return 'Выберите персонажа, чтобы сделать его рабочим'
   if (gold.value < convertCost.gold)
@@ -158,10 +119,10 @@ const assignTitle = computed(() => {
 })
 
 const hint = computed(() => {
+  if (!hasSpawnBuilding.value)
+    return 'Нужна казарма или пост'
   if (canConvert.value && gold.value < convertCost.gold)
     return convertTitle.value
-  if (gold.value < workerCost.gold)
-    return hireTitle.value
   if (!canAssignNearest.value)
     return assignTitle.value
   return ''
@@ -169,23 +130,6 @@ const hint = computed(() => {
 
 function setMessage(text) {
   setGroupMessage(store.state.game, store.state.game.activeGroup, text)
-}
-
-function hireWorker() {
-  const state = store.state.game
-  if (!spendResources(state, workerCost, state.activeGroup)) {
-    setMessage(`${nationName(state.activeGroup)}: недостаточно золота для найма рабочего`)
-    return
-  }
-
-  const storage = (state.buildings || []).find(
-    building => building.type === 'storage' && building.groupId === state.activeGroup,
-  )
-
-  const x = storage ? storage.x + 60 : 0
-  const y = storage ? storage.y + 50 : 0
-  createWorker(state, state.activeGroup, x, y)
-  setMessage(`${nationName(state.activeGroup)}: нанят рабочий — укажите объект добычи правой кнопкой`)
 }
 
 function convertSelected() {
@@ -249,30 +193,3 @@ function assignNearest() {
   )
 }
 </script>
-
-<style scoped>
-.worker-cargo {
-  display: grid;
-  gap: 3px;
-  margin-top: 6px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.worker-cargo-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  font-size: 12px;
-}
-
-.worker-cargo-id {
-  opacity: 0.75;
-}
-
-.worker-cargo-item {
-  white-space: nowrap;
-}
-</style>

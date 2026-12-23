@@ -21,7 +21,7 @@ const pairKey = (first, second) =>
 
 export const nationName = (groupId) => {
   if (!groupId)
-    return 'Нейтралы'
+    return ''
   return NATIONS[groupId]?.name || `Нация ${groupId}`
 }
 

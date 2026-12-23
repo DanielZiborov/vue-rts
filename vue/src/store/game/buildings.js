@@ -1,6 +1,11 @@
 import { TILE_SIZE, buildingCoversCell, tileAt } from './terrain'
 import { getBuildingHealth } from './buildingHealth'
-import { positionIntersectsBuilding } from './buildingCollision'
+import {
+  getBuildingScreenRect,
+  getUnitScreenRect,
+  positionIntersectsBuilding,
+  screenRectsOverlap,
+} from './buildingCollision'
 
 export const BUILDING_TYPES = {
   barracks: { name: 'Казарма', size: 2 },
@@ -11,6 +16,14 @@ export const BUILDING_TYPES = {
   gold: { name: 'Золотая жила', size: 2 },
   storage: { name: 'Склад', size: 2 },
   market: { name: 'Рынок', size: 3 },
+}
+
+export const UNIT_SPAWN_BUILDING_TYPES = ['barracks', 'outpost']
+
+export function canSpawnUnits(building, groupId = null) {
+  return Boolean(building) &&
+    UNIT_SPAWN_BUILDING_TYPES.includes(building.type) &&
+    (groupId == null || building.groupId === groupId)
 }
 
 export function createBuilding(id, groupId, type, gridX, gridY) {
@@ -46,8 +59,17 @@ export function canBuildAt(state, type, gridX, gridY) {
     size: definition.size,
   }
 
+  const candidateRect = getBuildingScreenRect(proposedBuilding)
+
   if (state.units.some(unit =>
-    positionIntersectsBuilding(unit, proposedBuilding),
+    positionIntersectsBuilding(unit, proposedBuilding) ||
+    screenRectsOverlap(candidateRect, getUnitScreenRect(unit)),
+  )) {
+    return false
+  }
+
+  if (state.buildings.some(building =>
+    screenRectsOverlap(candidateRect, getBuildingScreenRect(building)),
   )) {
     return false
   }

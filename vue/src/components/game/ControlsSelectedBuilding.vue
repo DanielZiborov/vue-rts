@@ -8,9 +8,6 @@
         {{ item.name }}: {{ item.stored }}/{{ item.capacity }}
       </span>
     </div>
-    <small v-if="canSpawn" class="spawn-hint">
-      Купить персонажа можно в панели «Армия»
-    </small>
   </div>
 </template>
 
@@ -62,8 +59,6 @@ const statusText = computed(() => {
   if (building.isResourceNode) return ` · запас: ${Math.floor(building.supply ?? 0)}`
   return ` · HP ${Math.ceil(building.health)}`
 })
-
-const canSpawn = computed(() => selectedBuilding.value?.type === 'barracks')
 </script>
 
 <style scoped>

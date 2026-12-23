@@ -61,18 +61,26 @@
     </svg>
 
     <svg v-else-if="kind === 'storage'" viewBox="0 0 280 250">
-      <ellipse cx="140" cy="216" rx="96" ry="20" fill="rgba(0,0,0,0.20)" />
-      <rect x="56" y="116" width="168" height="96" rx="6" fill="#8a5a35" stroke="#5c3a21" stroke-width="3" />
-      <line x1="62" y1="142" x2="218" y2="142" stroke="#6b4526" stroke-width="3" opacity="0.6" />
-      <line x1="62" y1="168" x2="218" y2="168" stroke="#6b4526" stroke-width="3" opacity="0.6" />
-      <line x1="62" y1="194" x2="218" y2="194" stroke="#6b4526" stroke-width="3" opacity="0.6" />
-      <rect x="116" y="156" width="48" height="56" fill="#452b19" stroke="#2f1d10" stroke-width="2" />
-      <line x1="140" y1="156" x2="140" y2="212" stroke="#5c3a21" stroke-width="2" />
-      <polygon points="44,118 140,68 236,118" fill="#a86a3c" stroke="#5c3a21" stroke-width="3" stroke-linejoin="round" />
-      <polygon points="140,68 236,118 140,118" fill="#8a5a35" opacity="0.55" />
-      <rect x="200" y="172" width="42" height="40" fill="#b07a45" stroke="#6b4526" stroke-width="2" />
-      <line x1="200" y1="172" x2="242" y2="212" stroke="#6b4526" stroke-width="2" />
-      <line x1="242" y1="172" x2="200" y2="212" stroke="#6b4526" stroke-width="2" />
+      <ellipse cx="140" cy="216" rx="100" ry="20" fill="rgba(0,0,0,0.20)" />
+      <polygon points="216,126 242,114 242,194 216,214" fill="#5a381f" stroke="#452a16" stroke-width="2" />
+      <rect x="54" y="118" width="166" height="96" rx="5" fill="#8a5a35" stroke="#5c3a21" stroke-width="3" />
+      <polygon points="54,118 220,118 220,134 54,134" fill="#a66e42" opacity="0.55" />
+      <line x1="60" y1="148" x2="214" y2="148" stroke="#6b4526" stroke-width="2.5" opacity="0.65" />
+      <line x1="60" y1="170" x2="214" y2="170" stroke="#6b4526" stroke-width="2.5" opacity="0.65" />
+      <line x1="60" y1="192" x2="214" y2="192" stroke="#6b4526" stroke-width="2.5" opacity="0.65" />
+      <rect x="108" y="148" width="64" height="66" rx="2" fill="#3b2414" stroke="#2f1d10" stroke-width="2" />
+      <rect x="115" y="155" width="50" height="59" fill="#5a371e" stroke="#7a4d2a" stroke-width="2" />
+      <line x1="140" y1="155" x2="140" y2="214" stroke="#3a2415" stroke-width="2" />
+      <circle cx="134" cy="186" r="2.2" fill="#d2a25c" />
+      <polygon points="36,126 140,66 244,126 234,140 140,86 46,140" fill="#6b4526" stroke="#4a2d19" stroke-width="2" stroke-linejoin="round" />
+      <polygon points="40,124 140,62 240,124" fill="#a86a3c" stroke="#5c3a21" stroke-width="3" stroke-linejoin="round" />
+      <polygon points="140,62 240,124 140,124" fill="#8a5a35" opacity="0.6" />
+      <line x1="78" y1="123" x2="140" y2="82" stroke="#c18556" stroke-width="2" opacity="0.55" />
+      <polygon points="190,172 202,160 246,160 234,172" fill="#c7925c" stroke="#6b4526" stroke-width="2" stroke-linejoin="round" />
+      <polygon points="190,172 234,172 234,212 190,212" fill="#b07a45" stroke="#6b4526" stroke-width="2" />
+      <polygon points="234,172 246,160 246,200 234,212" fill="#80502b" stroke="#5c3a21" stroke-width="2" />
+      <line x1="190" y1="172" x2="234" y2="212" stroke="#6b4526" stroke-width="2" />
+      <line x1="234" y1="172" x2="190" y2="212" stroke="#6b4526" stroke-width="2" />
     </svg>
 
     <svg v-else-if="kind === 'market'" viewBox="0 0 280 250">
@@ -156,6 +164,14 @@ const awningScallops = computed(() => {
   width: 100%;
   height: 100%;
   overflow: visible;
+  pointer-events: none;
+}
+
+.building-art svg * {
   pointer-events: visiblePainted;
+}
+
+.building-art svg ellipse {
+  pointer-events: none;
 }
 </style>

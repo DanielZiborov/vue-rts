@@ -94,12 +94,18 @@ export const useCommands = (context: CommandContext) => {
           }
         }
 
+        const destination = entityType === 'building'
+          ? context.localPosition(event)
+          : null
         context.enqueue({
           type: entityType === 'building' ? 'buildingCommand' : 'attack',
           unitIds: selectedIds,
           targetType: entityType,
           targetId,
           buildingId: entityType === 'building' ? targetId : undefined,
+          destination: destination
+            ? context.screenToWorld(destination.x, destination.y)
+            : undefined,
           append: event.shiftKey,
         })
       }

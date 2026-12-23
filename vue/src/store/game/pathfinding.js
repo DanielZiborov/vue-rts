@@ -6,8 +6,127 @@ import {
   tileAt,
 } from './terrain'
 import { getCollisionCircles } from './buildingCollision'
-import { collisionDistance, segmentIntersectsCircle } from './collision'
+import {
+  collisionDistance,
+  positionIntersectsCircle,
+  pushPositionOutOfFootprint,
+  segmentIntersectsCircle,
+} from './collision'
 import { isCellBlocked } from './occupancy'
+
+function resolveStopDestination(
+  state,
+  destination,
+  reservedCells,
+  collisionCircles,
+  escapeStart,
+) {
+  let resolved = destination
+
+  for (let pass = 0; pass < 2; pass++) {
+    collisionCircles.forEach((circle) => {
+      if (typeof circle.halfFootprint !== 'number') return
+      resolved = pushPositionOutOfFootprint(
+        resolved,
+        circle,
+        circle.clearance + 1,
+        (circle.cornerClearance ?? circle.clearance) + 1,
+      )
+    })
+  }
+
+  const col = Math.round(resolved.x / TILE_SIZE)
+  const row = Math.round(resolved.y / TILE_SIZE)
+  const tile = tileAt(state, col, row)
+
+  if (
+    !tile ||
+    tile.type !== 'land' ||
+    reservedCells.has(`${col}:${row}`) ||
+    collisionCircles.some(circle =>
+      positionIntersectsCircle(resolved, circle, escapeStart),
+    )
+  ) {
+    return destination
+  }
+
+  return resolved
+}
+
+function isCellWalkable(state, col, row, reservedCells) {
+  if (Math.abs(col) > MAP_RADIUS || Math.abs(row) > MAP_RADIUS) {
+    return false
+  }
+
+  const tile = tileAt(state, col, row)
+
+  return Boolean(tile) &&
+    tile.type === 'land' &&
+    !reservedCells.has(`${col}:${row}`)
+}
+
+function isTileSegmentWalkable(state, start, end, reservedCells) {
+  const startX = start.x / TILE_SIZE
+  const startY = start.y / TILE_SIZE
+  const endX = end.x / TILE_SIZE
+  const endY = end.y / TILE_SIZE
+  const endCol = Math.round(endX)
+  const endRow = Math.round(endY)
+  let col = Math.round(startX)
+  let row = Math.round(startY)
+
+  if (!isCellWalkable(state, col, row, reservedCells)) return false
+
+  const deltaX = endX - startX
+  const deltaY = endY - startY
+  if (deltaX === 0 && deltaY === 0) return true
+
+  const stepCol = Math.sign(deltaX)
+  const stepRow = Math.sign(deltaY)
+  const deltaParamX = stepCol !== 0 ? Math.abs(1 / deltaX) : Infinity
+  const deltaParamY = stepRow !== 0 ? Math.abs(1 / deltaY) : Infinity
+  const nextBoundaryX = stepCol > 0 ? col + 0.5 : col - 0.5
+  const nextBoundaryY = stepRow > 0 ? row + 0.5 : row - 0.5
+  let maxX = stepCol !== 0
+    ? (nextBoundaryX - startX) / deltaX
+    : Infinity
+  let maxY = stepRow !== 0
+    ? (nextBoundaryY - startY) / deltaY
+    : Infinity
+  const guardLimit = MAP_RADIUS * 8
+
+  for (
+    let guard = 0;
+    (col !== endCol || row !== endRow) && guard < guardLimit;
+    guard++
+  ) {
+    if (Math.abs(maxX - maxY) <= 1e-9) {
+      if (
+        (stepCol !== 0 &&
+          !isCellWalkable(state, col + stepCol, row, reservedCells)) ||
+        (stepRow !== 0 &&
+          !isCellWalkable(state, col, row + stepRow, reservedCells))
+      ) {
+        return false
+      }
+
+      col += stepCol
+      row += stepRow
+      maxX += deltaParamX
+      maxY += deltaParamY
+    } else if (maxX < maxY) {
+      col += stepCol
+      maxX += deltaParamX
+    } else {
+      row += stepRow
+      maxY += deltaParamY
+    }
+
+    if (!isCellWalkable(state, col, row, reservedCells)) return false
+  }
+
+  return col === endCol && row === endRow
+}
 
 export function isWalkableSegment(
   state,
@@ -17,33 +136,13 @@ export function isWalkableSegment(
   reservedCells,
   collisionCircles,
 ) {
-  const steps = Math.max(1, Math.ceil(
-    Math.hypot(end.x - start.x, end.y - start.y) / (TILE_SIZE / 4),
-  ))
-
-  for (let step = 1; step <= steps; step++) {
-    const progress = step / steps
-    const position = {
-      x: start.x + (end.x - start.x) * progress,
-      y: start.y + (end.y - start.y) * progress,
-    }
-    const col = Math.round(position.x / TILE_SIZE)
-    const row = Math.round(position.y / TILE_SIZE)
-    const tile = tileAt(state, col, row)
-
-    if (
-      !tile ||
-      tile.type !== 'land' ||
-      reservedCells.has(`${col}:${row}`) ||
-      collisionCircles.some(circle =>
-        segmentIntersectsCircle(start, position, circle),
-      )
-    ) {
-      return false
-    }
+  if (collisionCircles.some(circle =>
+    segmentIntersectsCircle(start, end, circle),
+  )) {
+    return false
   }
 
-  return true
+  return isTileSegmentWalkable(state, start, end, reservedCells)
 }
 
 export function smoothPath(
@@ -144,6 +243,15 @@ export function getPath(
   const start = cellIndex(startCol, startRow)
   const escapeStart = { x: unit.x, y: unit.y }
   const collisionCircles = getCollisionCircles(state, unit.id)
+  const stopDestination = destinationRange === Infinity
+    ? resolveStopDestination(
+      state,
+      destination,
+      reservedCells,
+      collisionCircles,
+      escapeStart,
+    )
+    : destination
   const totalCells = (MAP_RADIUS * 2 + 1) ** 2
   const previous = new Int32Array(totalCells).fill(-1)
   const distance = new Float64Array(totalCells).fill(Infinity)
@@ -152,8 +260,8 @@ export function getPath(
     [1, 0], [-1, 0], [0, 1], [0, -1],
     [1, 1], [1, -1], [-1, 1], [-1, -1],
   ]
-  const targetCol = Math.round(destination.x / TILE_SIZE)
-  const targetRow = Math.round(destination.y / TILE_SIZE)
+  const targetCol = Math.round(stopDestination.x / TILE_SIZE)
+  const targetRow = Math.round(stopDestination.y / TILE_SIZE)
   const open = []
   distance[start] = 0
   pushOpenNode(open, {
@@ -244,44 +352,121 @@ export function getPath(
     }
   }
 
-  const candidates = []
+  const destinationCol = Math.round(stopDestination.x / TILE_SIZE)
+  const destinationRow = Math.round(stopDestination.y / TILE_SIZE)
+  const destinationTile = tileAt(state, destinationCol, destinationRow)
+  const canStopExactly = destinationRange === Infinity &&
+    Boolean(destinationTile) &&
+    destinationTile.type === 'land' &&
+    !reservedCells.has(`${destinationCol}:${destinationRow}`) &&
+    !collisionCircles.some(circle =>
+      positionIntersectsCircle(stopDestination, circle, escapeStart),
+    )
+  let destinationIndex
+  let stopsExactly = false
 
-  for (let radius = 0; radius <= 6; radius++) {
-    for (let row = targetRow - radius; row <= targetRow + radius; row++) {
-      for (let col = targetCol - radius; col <= targetCol + radius; col++) {
-        if (
-          Math.max(Math.abs(col - targetCol), Math.abs(row - targetRow)) !== radius ||
-          Math.abs(col) > MAP_RADIUS ||
-          Math.abs(row) > MAP_RADIUS ||
-          collisionDistance(
-            { x: col * TILE_SIZE, y: row * TILE_SIZE },
-            destination,
-          ) > destinationRange ||
-          isCellBlocked(
+  if (canStopExactly) {
+    for (let radius = 0; radius <= 6; radius++) {
+      let bestIndex = null
+      let bestCost = Infinity
+
+      for (let row = destinationRow - radius; row <= destinationRow + radius; row++) {
+        for (let col = destinationCol - radius; col <= destinationCol + radius; col++) {
+          if (
+            Math.max(
+              Math.abs(col - destinationCol),
+              Math.abs(row - destinationRow),
+            ) !== radius ||
+            Math.abs(col) > MAP_RADIUS ||
+            Math.abs(row) > MAP_RADIUS ||
+            isCellBlocked(
+              state,
+              col,
+              row,
+              unit.id,
+              reservedCells,
+              escapeStart,
+              collisionCircles,
+            )
+          ) {
+            continue
+          }
+
+          const index = cellIndex(col, row)
+          if (!Number.isFinite(distance[index])) continue
+
+          const center = { x: col * TILE_SIZE, y: row * TILE_SIZE }
+          if (!isWalkableSegment(
             state,
-            col,
-            row,
+            center,
+            stopDestination,
             unit.id,
             reservedCells,
-            escapeStart,
             collisionCircles,
-          )
-        ) {
-          continue
-        }
+          )) {
+            continue
+          }
 
-        const index = cellIndex(col, row)
-        if (Number.isFinite(distance[index])) {
-          candidates.push({ index, radius })
+          const cost = distance[index] +
+            Math.hypot(
+              center.x - stopDestination.x,
+              center.y - stopDestination.y,
+            ) / TILE_SIZE
+          if (cost < bestCost) {
+            bestCost = cost
+            bestIndex = index
+          }
         }
+      }
+
+      if (bestIndex !== null) {
+        destinationIndex = bestIndex
+        stopsExactly = true
+        break
       }
     }
   }
 
-  candidates.sort((a, b) =>
-    a.radius - b.radius || distance[a.index] - distance[b.index],
-  )
-  const destinationIndex = candidates[0]?.index
+  if (destinationIndex === undefined) {
+    const candidates = []
+
+    for (let radius = 0; radius <= 6; radius++) {
+      for (let row = targetRow - radius; row <= targetRow + radius; row++) {
+        for (let col = targetCol - radius; col <= targetCol + radius; col++) {
+          if (
+            Math.max(Math.abs(col - targetCol), Math.abs(row - targetRow)) !== radius ||
+            Math.abs(col) > MAP_RADIUS ||
+            Math.abs(row) > MAP_RADIUS ||
+            collisionDistance(
+              { x: col * TILE_SIZE, y: row * TILE_SIZE },
+              stopDestination,
+            ) > destinationRange ||
+            isCellBlocked(
+              state,
+              col,
+              row,
+              unit.id,
+              reservedCells,
+              escapeStart,
+              collisionCircles,
+            )
+          ) {
+            continue
+          }
+
+          const index = cellIndex(col, row)
+          if (Number.isFinite(distance[index])) {
+            candidates.push({ index, radius })
+          }
+        }
+      }
+    }
+
+    candidates.sort((a, b) =>
+      a.radius - b.radius || distance[a.index] - distance[b.index],
+    )
+    destinationIndex = candidates[0]?.index
+  }
 
   if (destinationIndex === undefined) {
     return null
@@ -296,9 +481,44 @@ export function getPath(
     currentIndex = previous[currentIndex]
   }
 
+  const pathPoints = [escapeStart, ...path]
+
+  if (stopsExactly) {
+    if (path.length === 0) {
+      if (
+        Math.hypot(
+          stopDestination.x - escapeStart.x,
+          stopDestination.y - escapeStart.y,
+        ) <= Number.EPSILON ||
+        !isWalkableSegment(
+          state,
+          escapeStart,
+          stopDestination,
+          unit.id,
+          reservedCells,
+          collisionCircles,
+        )
+      ) {
+        return []
+      }
+
+      return [stopDestination]
+    }
+
+    const lastPoint = path[path.length - 1]
+    if (
+      Math.hypot(
+        lastPoint.x - stopDestination.x,
+        lastPoint.y - stopDestination.y,
+      ) > Number.EPSILON
+    ) {
+      pathPoints.push(stopDestination)
+    }
+  }
+
   return smoothPath(
     state,
-    [escapeStart, ...path],
+    pathPoints,
     unit.id,
     reservedCells,
     collisionCircles,
