@@ -153,7 +153,7 @@ const awningScallops = computed(() => {
 })
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .building-art {
   position: absolute;
   inset: 0;

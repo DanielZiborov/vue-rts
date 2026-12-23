@@ -4,13 +4,13 @@ import { ensureFog, recomputeFog } from './fog'
 import { ensureNationsState } from './nations'
 import { buildScenarioState, listSavedScenarios } from '../scenarios'
 
-export function handlePause(state, event) {
+export const handlePause = (state, event) => {
   state.isPaused = typeof event.isPaused === 'boolean'
     ? event.isPaused
     : !state.isPaused
 }
 
-function resolveScenarioState(state, event) {
+const resolveScenarioState = (state, event) => {
   if (event.scenarioState) return event.scenarioState
 
   if (state.customScenario && event.name) {

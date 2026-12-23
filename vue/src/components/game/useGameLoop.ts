@@ -1,8 +1,8 @@
-export function useGameLoop(store, updateCamera) {
+export const useGameLoop = (store, updateCamera) => {
   let animationFrameId = 0
   let previousTime = 0
 
-  function gameLoop(time: number) {
+  const gameLoop = (time: number) => {
     if (!previousTime) previousTime = time
     const deltaTime = Math.min((time - previousTime) / 1000, 0.05)
     previousTime = time
@@ -12,11 +12,11 @@ export function useGameLoop(store, updateCamera) {
     animationFrameId = requestAnimationFrame(gameLoop)
   }
 
-  function start() {
+  const start = () => {
     animationFrameId = requestAnimationFrame(gameLoop)
   }
 
-  function stop() {
+  const stop = () => {
     cancelAnimationFrame(animationFrameId)
   }
 

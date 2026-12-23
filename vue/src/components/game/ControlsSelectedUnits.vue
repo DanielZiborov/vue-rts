@@ -63,7 +63,7 @@ const workerCargo = computed(() =>
 )
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .worker-cargo {
   display: grid;
   gap: 2px;

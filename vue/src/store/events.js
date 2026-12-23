@@ -5,16 +5,16 @@ export default {
     nextId: 1,
   }),
   mutations: {
-    enqueue(state, event) {
+    enqueue: (state, event) => {
       state.queue.push({
         ...event,
         id: state.nextId++,
       })
     },
-    clear(state) {
+    clear: (state) => {
       state.queue = []
     },
-    consume(state, eventIds) {
+    consume: (state, eventIds) => {
       const consumed = new Set(eventIds)
       state.queue = state.queue.filter(event => !consumed.has(event.id))
     },

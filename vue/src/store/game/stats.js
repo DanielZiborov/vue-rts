@@ -1,5 +1,5 @@
 // Статистика сеанса по каждой нации: ресурсы, потери персонажей и зданий.
-export function ensureSessionStats(state) {
+export const ensureSessionStats = (state) => {
   if (!state.sessionStats) {
     state.sessionStats = {
       groups: {},
@@ -14,7 +14,7 @@ export function ensureSessionStats(state) {
   return stats
 }
 
-function ensureGroup(stats, groupId) {
+const ensureGroup = (stats, groupId) => {
   const id = Number(groupId) || 0
   if (!stats.groups[id]) {
     stats.groups[id] = { gathered: 0, unitsLost: 0, buildingsLost: 0 }
@@ -28,7 +28,7 @@ const sumPile = (pile) =>
     0,
   )
 
-function resourcesByGroup(state) {
+const resourcesByGroup = (state) => {
   const totals = {}
   const groups = state.groupResources
 
@@ -45,12 +45,12 @@ function resourcesByGroup(state) {
   return totals
 }
 
-export function totalResources(state, groupId = state.activeGroup || 1) {
+export const totalResources = (state, groupId = state.activeGroup || 1) => {
   const groups = resourcesByGroup(state)
   return groups[groupId] ?? groups[String(groupId)] ?? 0
 }
 
-export function snapshotSession(state) {
+export const snapshotSession = (state) => {
   const stats = ensureSessionStats(state)
 
   const units = new Map()
@@ -107,12 +107,12 @@ export function snapshotSession(state) {
   return stats
 }
 
-export function resetSessionStats(state) {
+export const resetSessionStats = (state) => {
   state.sessionStats = null
   return snapshotSession(state)
 }
 
-export function statsRows(state) {
+export const statsRows = (state) => {
   const stats = ensureSessionStats(state)
   return Object.entries(stats.groups)
     .map(([groupId, values]) => ({

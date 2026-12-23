@@ -100,15 +100,15 @@ const canRecruit = computed(() =>
 useEconomy(store)
 useGathering(store)
 
-function togglePanel(id: string) {
+const togglePanel = (id: string) => {
   activePanel.value = activePanel.value === id ? null : id
 }
 
-function closePanel() {
+const closePanel = () => {
   activePanel.value = null
 }
 
-function togglePause() {
+const togglePause = () => {
   store.commit('events/enqueue', { type: 'pause' })
 }
 </script>

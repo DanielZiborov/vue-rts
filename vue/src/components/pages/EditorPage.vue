@@ -9,7 +9,7 @@
 import MapEditor from '@/components/editor/MapEditor.vue'
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .editor-page {
   position: fixed;
   inset: 0;

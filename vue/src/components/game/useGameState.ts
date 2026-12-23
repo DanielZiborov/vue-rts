@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 
-export function useGameState(store) {
+export const useGameState = (store) => {
   const tiles = computed(() => store.state.game.terrain)
   const buildings = computed(() => store.state.game.buildings)
   const units = computed(() => store.state.game.units)

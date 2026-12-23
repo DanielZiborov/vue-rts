@@ -15,7 +15,7 @@ const store = useStore()
 const selectedUnitIds = computed(() => store.state.game.selectedUnitIds as number[])
 const selectedBuilding = computed(() => store.getters['game/selectedBuilding'])
 
-function selfDestruct() {
+const selfDestruct = () => {
   store.commit('events/enqueue', {
     type: 'selfDestruct',
     unitIds: selectedUnitIds.value,

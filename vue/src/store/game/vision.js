@@ -8,7 +8,7 @@ export const ROLE_VISION = {
   worker: 4,
 }
 
-export function getVisionRadius(entity) {
+export const getVisionRadius = (entity) => {
   if (!entity) return BASE_VISION
   if (entity.isResourceNode) return 0
 
@@ -19,7 +19,7 @@ export function getVisionRadius(entity) {
   return entity.visionRadius || ROLE_VISION[entity.role] || BASE_VISION
 }
 
-export function computeVisionCells(state, groupId = 1) {
+export const computeVisionCells = (state, groupId = 1) => {
   const cells = new Set()
 
   const addSource = (entity) => {

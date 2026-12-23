@@ -58,7 +58,7 @@ const buildOptions = computed(() =>
   }),
 )
 
-function setBuildMode(type: string) {
+const setBuildMode = (type: string) => {
   store.commit('events/enqueue', {
     type: 'buildMode',
     buildingType: buildMode.value === type ? null : type,
@@ -66,7 +66,7 @@ function setBuildMode(type: string) {
 }
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .build-list {
   display: grid;
   gap: 6px;

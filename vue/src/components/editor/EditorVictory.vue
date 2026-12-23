@@ -28,7 +28,7 @@ const modes = Object.values(VICTORY_MODES)
 const isEconomy = computed(() => state.victory.mode === 'economy_gold')
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .editor-victory {
   display: flex;
   flex-wrap: wrap;

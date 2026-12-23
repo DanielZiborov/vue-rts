@@ -2,7 +2,7 @@ import { MAP_RADIUS, TILE_SIZE, tileAt } from './terrain'
 import { getCollisionCircles } from './buildingCollision'
 import { positionIntersectsCircle } from './collision'
 
-export function isCellBlocked(
+export const isCellBlocked = (
   state,
   col,
   row,
@@ -10,7 +10,7 @@ export function isCellBlocked(
   reservedCells,
   escapeStart = null,
   collisionCircles = getCollisionCircles(state, unitId),
-) {
+) => {
   if (Math.abs(col) > MAP_RADIUS || Math.abs(row) > MAP_RADIUS) {
     return true
   }

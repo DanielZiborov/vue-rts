@@ -1,11 +1,11 @@
 export const UNIT_COLLISION_RADIUS = 18
 export const UNIT_SEPARATION = UNIT_COLLISION_RADIUS * 2
 
-function isFootprintShape(shape) {
+const isFootprintShape = (shape) => {
   return typeof shape.halfFootprint === 'number'
 }
 
-function pointToDiamondDistance(x, y, halfFootprint) {
+const pointToDiamondDistance = (x, y, halfFootprint) => {
   const ax = Math.abs(x)
   const ay = Math.abs(y)
 
@@ -26,7 +26,7 @@ function pointToDiamondDistance(x, y, halfFootprint) {
   return Math.hypot(ax - nearestX, ay - nearestY)
 }
 
-function pointToDiamondVerticesDistanceSquared(x, y, halfFootprint) {
+const pointToDiamondVerticesDistanceSquared = (x, y, halfFootprint) => {
   const ax = Math.abs(x)
   const ay = Math.abs(y)
   const offsetX = ax - halfFootprint
@@ -38,13 +38,13 @@ function pointToDiamondVerticesDistanceSquared(x, y, halfFootprint) {
   )
 }
 
-function intersectsFootprintPoint(
+const intersectsFootprintPoint = (
   x,
   y,
   halfFootprint,
   clearance,
   cornerClearance = clearance,
-) {
+) => {
   if (pointToDiamondDistance(x, y, halfFootprint) <= clearance) {
     return true
   }
@@ -58,7 +58,7 @@ function intersectsFootprintPoint(
   ) <= cornerClearance * cornerClearance
 }
 
-function pointToSegmentDistanceSquared(pointX, pointY, startX, startY, endX, endY) {
+const pointToSegmentDistanceSquared = (pointX, pointY, startX, startY, endX, endY) => {
   const deltaX = endX - startX
   const deltaY = endY - startY
   const lengthSquared = deltaX * deltaX + deltaY * deltaY
@@ -77,26 +77,26 @@ function pointToSegmentDistanceSquared(pointX, pointY, startX, startY, endX, end
   return offsetX * offsetX + offsetY * offsetY
 }
 
-function orientation(firstX, firstY, secondX, secondY, pointX, pointY) {
+const orientation = (firstX, firstY, secondX, secondY, pointX, pointY) => {
   return (secondX - firstX) * (pointY - firstY) -
     (secondY - firstY) * (pointX - firstX)
 }
 
-function isPointOnSegment(
+const isPointOnSegment = (
   startX,
   startY,
   endX,
   endY,
   pointX,
   pointY,
-) {
+) => {
   return pointX >= Math.min(startX, endX) &&
     pointX <= Math.max(startX, endX) &&
     pointY >= Math.min(startY, endY) &&
     pointY <= Math.max(startY, endY)
 }
 
-function segmentsIntersect(
+const segmentsIntersect = (
   firstStartX,
   firstStartY,
   firstEndX,
@@ -105,7 +105,7 @@ function segmentsIntersect(
   secondStartY,
   secondEndX,
   secondEndY,
-) {
+) => {
   const firstOrientation = orientation(
     firstStartX, firstStartY, firstEndX, firstEndY,
     secondStartX, secondStartY,
@@ -169,7 +169,7 @@ function segmentsIntersect(
     )
 }
 
-function isMovingOutOfFootprint(start, end, shape) {
+const isMovingOutOfFootprint = (start, end, shape) => {
   const collisionStart = toCollisionSpace(start)
   const collisionEnd = toCollisionSpace(end)
   const startX = collisionStart.x - shape.x
@@ -193,7 +193,7 @@ function isMovingOutOfFootprint(start, end, shape) {
     movementDot >= -Number.EPSILON
 }
 
-function positionIntersectsFootprint(position, shape, escapeStart = null) {
+const positionIntersectsFootprint = (position, shape, escapeStart = null) => {
   const collisionPosition = toCollisionSpace(position)
   const deltaX = collisionPosition.x - shape.x
   const deltaY = collisionPosition.y - shape.y
@@ -220,7 +220,7 @@ function positionIntersectsFootprint(position, shape, escapeStart = null) {
   )
 }
 
-function segmentIntersectsFootprint(start, end, shape) {
+const segmentIntersectsFootprint = (start, end, shape) => {
   if (isMovingOutOfFootprint(start, end, shape)) return false
 
   const collisionStart = toCollisionSpace(start)
@@ -294,14 +294,14 @@ function segmentIntersectsFootprint(start, end, shape) {
   return false
 }
 
-export function toCollisionSpace(position) {
+export const toCollisionSpace = (position) => {
   return {
     x: (position.x - position.y) / 2,
     y: (position.x + position.y) / 4,
   }
 }
 
-export function collisionDistance(first, second) {
+export const collisionDistance = (first, second) => {
   const firstPosition = toCollisionSpace(first)
   const secondPosition = toCollisionSpace(second)
 
@@ -311,7 +311,7 @@ export function collisionDistance(first, second) {
   )
 }
 
-export function isMovingOutOfCircle(start, end, circle) {
+export const isMovingOutOfCircle = (start, end, circle) => {
   const collisionStart = toCollisionSpace(start)
   const collisionEnd = toCollisionSpace(end)
   const startX = collisionStart.x - circle.x
@@ -328,12 +328,12 @@ export function isMovingOutOfCircle(start, end, circle) {
     movementDot >= -Number.EPSILON
 }
 
-export function pushPositionOutOfFootprint(
+export const pushPositionOutOfFootprint = (
   position,
   shape,
   clearance,
   cornerClearance = clearance,
-) {
+) => {
   const collisionPosition = toCollisionSpace(position)
   const deltaX = collisionPosition.x - shape.x
   let deltaY = collisionPosition.y - shape.y
@@ -392,7 +392,7 @@ export function pushPositionOutOfFootprint(
   }
 }
 
-export function positionIntersectsCircle(position, circle, escapeStart = null) {
+export const positionIntersectsCircle = (position, circle, escapeStart = null) => {
   if (isFootprintShape(circle)) {
     return positionIntersectsFootprint(position, circle, escapeStart)
   }
@@ -408,7 +408,7 @@ export function positionIntersectsCircle(position, circle, escapeStart = null) {
   )
 }
 
-export function segmentIntersectsCircle(start, end, circle) {
+export const segmentIntersectsCircle = (start, end, circle) => {
   if (isFootprintShape(circle)) {
     return segmentIntersectsFootprint(start, end, circle)
   }

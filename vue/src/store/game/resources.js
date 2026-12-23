@@ -29,19 +29,19 @@ export const STORAGE_CAPACITY = 100
 export const RESOURCE_KEYS = Object.keys(RESOURCE_TYPES)
 const RESOURCE_EPSILON = 1e-6
 
-function snapResourceAmount(value) {
+const snapResourceAmount = (value) => {
   const nearest = Math.round(value)
   return Math.abs(value - nearest) <= RESOURCE_EPSILON ? nearest : value
 }
 
-export function createStorageRecord(value = 0) {
+export const createStorageRecord = (value = 0) => {
   return RESOURCE_KEYS.reduce((record, key) => {
     record[key] = value
     return record
   }, {})
 }
 
-export function ensureStorage(building) {
+export const ensureStorage = (building) => {
   if (!building || building.type !== 'storage') return building
   if (!building.stored || typeof building.stored !== 'object') {
     const stored = createStorageRecord(0)
@@ -57,12 +57,12 @@ export function ensureStorage(building) {
   return building
 }
 
-export function storageFreeSpace(building, type) {
+export const storageFreeSpace = (building, type) => {
   ensureStorage(building)
   return Math.max(0, building.capacity - (building.stored[type] || 0))
 }
 
-export function storageInfo(building) {
+export const storageInfo = (building) => {
   ensureStorage(building)
   return RESOURCE_KEYS.map(key => ({
     key,
@@ -83,38 +83,38 @@ export const BUILD_COSTS = {
 export const SPAWN_COST = { gold: 10 }
 export const WORKER_COST = { gold: 25 }
 
-export function createStockpile(overrides = {}) {
+export const createStockpile = (overrides = {}) => {
   return { ...BASE_RESOURCES, ...overrides }
 }
 
-function resourceGroupId(state, groupId) {
+const resourceGroupId = (state, groupId) => {
   const id = Number(groupId ?? state.activeGroup ?? 1)
   return Number.isFinite(id) && id > 0 ? id : 1
 }
 
-export function ensureGroupResources(state, groupId) {
+export const ensureGroupResources = (state, groupId) => {
   ensureEconomyState(state)
   const id = resourceGroupId(state, groupId)
   if (!state.groupResources[id]) state.groupResources[id] = createStockpile()
   return state.groupResources[id]
 }
 
-export function getGroupResources(state, groupId) {
+export const getGroupResources = (state, groupId) => {
   return ensureGroupResources(state, groupId)
 }
 
-export function setGroupMessage(state, groupId, text) {
+export const setGroupMessage = (state, groupId, text) => {
   const economy = ensureEconomyState(state)
   economy.groupMessages[resourceGroupId(state, groupId)] = text
 }
 
-export function syncActiveResources(state) {
+export const syncActiveResources = (state) => {
   ensureEconomyState(state)
   state.resources = ensureGroupResources(state, state.activeGroup ?? 1)
   return state.resources
 }
 
-export function ensureEconomyState(state) {
+export const ensureEconomyState = (state) => {
   if (!state.groupResources || typeof state.groupResources !== 'object') {
     state.groupResources = {}
   }
@@ -152,14 +152,14 @@ export function ensureEconomyState(state) {
   return state.economy
 }
 
-export function canAfford(state, cost, groupId) {
+export const canAfford = (state, cost, groupId) => {
   const pile = getGroupResources(state, groupId)
   return Object.entries(cost || {}).every(
     ([type, amount]) => (pile[type] || 0) >= amount,
   )
 }
 
-export function spendResources(state, cost, groupId) {
+export const spendResources = (state, cost, groupId) => {
   const pile = getGroupResources(state, groupId)
   if (!canAfford(state, cost, groupId)) return false
   Object.entries(cost || {}).forEach(([type, amount]) => {
@@ -168,7 +168,7 @@ export function spendResources(state, cost, groupId) {
   return true
 }
 
-export function costItems(cost) {
+export const costItems = (cost) => {
   return Object.entries(cost || {})
     .filter(([, amount]) => amount > 0)
     .map(([type, amount]) => ({
@@ -179,13 +179,13 @@ export function costItems(cost) {
     }))
 }
 
-export function formatCost(cost) {
+export const formatCost = (cost) => {
   return costItems(cost)
     .map(item => `${item.icon}${item.amount}`)
     .join(' ')
 }
 
-export function missingResources(state, cost, groupId) {
+export const missingResources = (state, cost, groupId) => {
   const pile = getGroupResources(state, groupId)
   return Object.entries(cost || {}).reduce((missing, [type, amount]) => {
     const available = pile[type] || 0
@@ -194,17 +194,17 @@ export function missingResources(state, cost, groupId) {
   }, {})
 }
 
-export function formatMissingResources(state, cost, groupId) {
+export const formatMissingResources = (state, cost, groupId) => {
   return formatCost(missingResources(state, cost, groupId))
 }
 
-export function addResources(state, type, amount, groupId) {
+export const addResources = (state, type, amount, groupId) => {
   if (!type || !amount) return
   const pile = getGroupResources(state, groupId)
   pile[type] = snapResourceAmount((pile[type] || 0) + amount)
 }
 
-function isPlacementFree(state, type, col, row) {
+const isPlacementFree = (state, type, col, row) => {
   const definition = BUILDING_TYPES[type]
   if (!definition) return false
 
@@ -257,7 +257,7 @@ function isPlacementFree(state, type, col, row) {
   })
 }
 
-function findPlacement(state, type, col, row, radius = 10) {
+const findPlacement = (state, type, col, row, radius = 10) => {
   if (isPlacementFree(state, type, col, row)) return { col, row }
 
   for (let ring = 1; ring <= radius; ring++) {
@@ -279,7 +279,7 @@ function findPlacement(state, type, col, row, radius = 10) {
   return null
 }
 
-function placeNode(state, type, col, row) {
+const placeNode = (state, type, col, row) => {
   const definition = RESOURCE_NODE_DEFS[type]
   const cell = findPlacement(state, type, col, row)
   if (!cell) return
@@ -293,7 +293,7 @@ function placeNode(state, type, col, row) {
   state.buildings.push(node)
 }
 
-function placeStructure(state, groupId, type, col, row) {
+const placeStructure = (state, groupId, type, col, row) => {
   const cell = findPlacement(state, type, col, row)
   if (!cell) return null
 
@@ -309,7 +309,7 @@ function placeStructure(state, groupId, type, col, row) {
   return building
 }
 
-export function seedEconomy(state, scenario) {
+export const seedEconomy = (state, scenario) => {
   const economy = ensureEconomyState(state)
   if (economy.seededScenario === scenario) return syncActiveResources(state)
 
@@ -358,18 +358,18 @@ export function seedEconomy(state, scenario) {
   return state.resources
 }
 
-export function getResourceNodes(state) {
+export const getResourceNodes = (state) => {
   return (state.buildings || []).filter(building => building.isResourceNode)
 }
 
-export function getStorageBuildings(state, groupId = null) {
+export const getStorageBuildings = (state, groupId = null) => {
   return (state.buildings || []).filter(
     building => building.type === 'storage' &&
       (groupId == null || building.groupId === groupId),
   )
 }
 
-export function findNearest(list, position) {
+export const findNearest = (list, position) => {
   let best = null
   let bestDistance = Infinity
 

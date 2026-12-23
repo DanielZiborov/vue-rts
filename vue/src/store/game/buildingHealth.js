@@ -3,6 +3,6 @@ export const BUILDING_HEALTH = {
   outpost: 800,
 }
 
-export function getBuildingHealth(type) {
+export const getBuildingHealth = (type) => {
   return BUILDING_HEALTH[type] ?? 100
 }

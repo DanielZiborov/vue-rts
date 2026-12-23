@@ -41,7 +41,7 @@ const handleCell = (cell) => paintAt(cell.col, cell.row)
 const removeCell = (cell) => removeAt(cell.col, cell.row)
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .editor-grid-wrap {
   flex: 1;
   min-width: 0;

@@ -10,7 +10,7 @@ const STORAGE_KEY = 'rts_save_slots_v1'
 
 export const SAVE_SLOTS = [1, 2, 3, 4, 5]
 
-function readAll() {
+const readAll = () => {
   if (typeof localStorage === 'undefined') return []
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
@@ -21,20 +21,20 @@ function readAll() {
   }
 }
 
-function writeAll(list) {
+const writeAll = (list) => {
   if (typeof localStorage === 'undefined') return
   localStorage.setItem(STORAGE_KEY, JSON.stringify(list))
 }
 
-export function listSaveSlots() {
+export const listSaveSlots = () => {
   return readAll().sort((first, second) => first.slot - second.slot)
 }
 
-export function slotInfo(slot) {
+export const slotInfo = (slot) => {
   return readAll().find(entry => entry.slot === slot) || null
 }
 
-export function saveGameToSlot(store, slot, meta = {}) {
+export const saveGameToSlot = (store, slot, meta = {}) => {
   const snapshot = {
     slot,
     name: meta.name || `Слот ${slot}`,
@@ -54,7 +54,7 @@ export function saveGameToSlot(store, slot, meta = {}) {
   return list
 }
 
-export function loadGameFromSlot(store, slot) {
+export const loadGameFromSlot = (store, slot) => {
   const entry = readAll().find(item => item.slot === slot)
   if (!entry || !entry.state) return false
 
@@ -72,7 +72,7 @@ export function loadGameFromSlot(store, slot) {
   return true
 }
 
-export function deleteSaveSlot(slot) {
+export const deleteSaveSlot = (slot) => {
   const list = readAll().filter(entry => entry.slot !== slot)
   writeAll(list)
   return list

@@ -122,7 +122,7 @@ const resourceTools = [
 ]
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .editor-palette {
   display: grid;
   gap: 10px;

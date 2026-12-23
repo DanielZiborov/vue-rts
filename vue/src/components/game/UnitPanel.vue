@@ -77,7 +77,7 @@ const buttonTitle = (option) => {
   return ''
 }
 
-function buyUnit(role) {
+const buyUnit = (role) => {
   const option = options.value.find(item => item.role === role)
   if (!building.value || !option?.affordable) return
 
@@ -89,7 +89,7 @@ function buyUnit(role) {
 }
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .unit-panel button {
   display: flex;
   align-items: center;

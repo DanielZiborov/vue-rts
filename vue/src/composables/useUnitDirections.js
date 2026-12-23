@@ -13,13 +13,13 @@ const IDLE_DIRECTION = 2
 const MOVEMENT_THRESHOLD = 0.4
 const STOP_DELAY = 120
 
-export function resetUnitDirections() {
+export const resetUnitDirections = () => {
   previousPositions.clear()
   lastMovementTimes.clear()
   lastRevision = null
 }
 
-function quantizeDirection(deltaX, deltaY) {
+const quantizeDirection = (deltaX, deltaY) => {
   const angle = Math.atan2(deltaY, deltaX)
   const step = Math.PI / 4
   const index = Math.round(angle / step)
@@ -27,7 +27,7 @@ function quantizeDirection(deltaX, deltaY) {
   return ((index % 8) + 8) % 8
 }
 
-export function useUnitDirections(store) {
+export const useUnitDirections = (store) => {
   const loop = createRafLoop((_deltaMs, time) => {
     const state = store.state.game
     if (!state) return

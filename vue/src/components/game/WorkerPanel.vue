@@ -128,11 +128,11 @@ const hint = computed(() => {
   return ''
 })
 
-function setMessage(text) {
+const setMessage = (text) => {
   setGroupMessage(store.state.game, store.state.game.activeGroup, text)
 }
 
-function convertSelected() {
+const convertSelected = () => {
   const state = store.state.game
   const candidates = selectedUnits.value.filter(
     unit => !unit.worker && unit.groupId === state.activeGroup,
@@ -154,7 +154,7 @@ function convertSelected() {
   }
 }
 
-function assignNearest() {
+const assignNearest = () => {
   const state = store.state.game
   const pool = selectedUnits.value.filter(unit => unit.worker).length
     ? selectedUnits.value.filter(unit => unit.worker)

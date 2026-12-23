@@ -98,7 +98,7 @@ const launch = () => {
 onMounted(refresh)
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .editor-actions {
   display: flex;
   flex-wrap: wrap;

@@ -71,7 +71,7 @@ const stats = computed(() => {
 })
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .fog-layer {
   position: absolute;
   inset: 0;

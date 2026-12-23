@@ -1,11 +1,11 @@
 import { findUnit } from './units'
 
-export function setSelection(
+export const setSelection = (
   state,
   unitIds = [],
   buildingId = null,
   append = false,
-) {
+) => {
   const activeGroup = state.activeGroup || 1
   const selectedIds = unitIds.filter((id) => {
     const unit = findUnit(state, id)

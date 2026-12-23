@@ -61,7 +61,7 @@ const statusText = computed(() => {
 })
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .controls-section > button {
   display: flex;
   align-items: center;

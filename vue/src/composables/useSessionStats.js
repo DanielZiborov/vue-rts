@@ -2,7 +2,7 @@
 import { ensureSessionStats, snapshotSession } from '@/store/game/stats'
 import { createRafLoop } from './useRafLoop'
 
-export function useSessionStats(store) {
+export const useSessionStats = (store) => {
   const state = store.state.game
   if (state) {
     ensureSessionStats(state)

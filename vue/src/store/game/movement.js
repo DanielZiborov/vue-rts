@@ -2,7 +2,7 @@ import { isMovementBlocked } from './buildingCollision'
 import { getCommandPath } from './combat'
 import { startNextCommand } from './commands'
 
-export function updateMovement(state, unit, command, deltaTime) {
+export const updateMovement = (state, unit, command, deltaTime) => {
   if (unit.path.length === 0) {
     if (command.type === 'move') {
       startNextCommand(state, unit)

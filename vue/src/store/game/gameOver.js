@@ -1,6 +1,6 @@
 import { checkVictory } from './victory'
 
-export function remainingGroups(state) {
+export const remainingGroups = (state) => {
   const aliveGroups = new Set()
 
   state.units.forEach(unit => aliveGroups.add(unit.groupId))

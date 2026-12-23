@@ -307,7 +307,7 @@ const facingStyle = computed(() => ({
 }))
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .unit-cube-scene {
   position: absolute;
   left: 50%;

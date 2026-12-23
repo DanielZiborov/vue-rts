@@ -108,15 +108,15 @@ const worldStyle = computed(() => ({
   height: `${viewport.height}px`,
 }))
 
-function worldToScreenX(worldX: number, worldY: number) {
+const worldToScreenX = (worldX: number, worldY: number) => {
   return viewport.width / 2 + ((worldX - camera.x) - (worldY - camera.y)) / 2
 }
 
-function worldToScreenY(worldX: number, worldY: number) {
+const worldToScreenY = (worldX: number, worldY: number) => {
   return viewport.height / 2 + ((worldX - camera.x) + (worldY - camera.y)) / 4
 }
 
-function screenToWorld(screenX: number, screenY: number): Position {
+const screenToWorld = (screenX: number, screenY: number): Position => {
   const x = screenX - viewport.width / 2
   const y = screenY - viewport.height / 2
 
@@ -126,13 +126,13 @@ function screenToWorld(screenX: number, screenY: number): Position {
   }
 }
 
-function localPosition(event: MouseEvent): Position | null {
+const localPosition = (event: MouseEvent): Position | null => {
   if (!gameField.value) return null
   const rect = gameField.value.getBoundingClientRect()
   return { x: event.clientX - rect.left, y: event.clientY - rect.top }
 }
 
-function enqueue(event: Record<string, unknown>) {
+const enqueue = (event: Record<string, unknown>) => {
   store.commit('events/enqueue', event)
 }
 
@@ -154,7 +154,7 @@ const buildMode = useBuildMode({
   enqueue,
 })
 
-function handleBuildingContextMenu(buildingId: number, event: MouseEvent) {
+const handleBuildingContextMenu = (buildingId: number, event: MouseEvent) => {
   const building = buildings.value.find(
     (item: { id: number, type: string, groupId: number }) =>
       item.id === buildingId,
@@ -184,13 +184,13 @@ const commands = useCommands({
   onBuildingContextMenu: handleBuildingContextMenu,
 })
 
-function handleMouseDown(event: MouseEvent) {
+const handleMouseDown = (event: MouseEvent) => {
   marketPopup.value = null
   if (buildMode.tryBuild(event)) return
   selection.handleMouseDown(event)
 }
 
-function updateCamera(deltaTime: number) {
+const updateCamera = (deltaTime: number) => {
   let directionX = 0
   let directionY = 0
 
@@ -213,7 +213,7 @@ const gameLoop = useGameLoop(store, updateCamera)
 useNations(store)
 useAllianceAI(store)
 
-function handleKeyDown(event: KeyboardEvent) {
+const handleKeyDown = (event: KeyboardEvent) => {
   const key = event.key.toLowerCase()
   if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
     event.preventDefault()
@@ -223,16 +223,16 @@ function handleKeyDown(event: KeyboardEvent) {
   commands.handleGroupKeyDown(event)
 }
 
-function handleKeyUp(event: KeyboardEvent) {
+const handleKeyUp = (event: KeyboardEvent) => {
   keys.delete(event.key.toLowerCase())
 }
 
-function handleResize() {
+const handleResize = () => {
   viewport.width = window.innerWidth
   viewport.height = window.innerHeight
 }
 
-function startScenario(name: string) {
+const startScenario = (name: string) => {
   enqueue({ type: 'scenario', name })
 }
 

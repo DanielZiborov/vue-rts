@@ -14,13 +14,13 @@ import {
 } from './collision'
 import { isCellBlocked } from './occupancy'
 
-function resolveStopDestination(
+const resolveStopDestination = (
   state,
   destination,
   reservedCells,
   collisionCircles,
   escapeStart,
-) {
+) => {
   let resolved = destination
 
   for (let pass = 0; pass < 2; pass++) {
@@ -53,7 +53,7 @@ function resolveStopDestination(
   return resolved
 }
 
-function isCellWalkable(state, col, row, reservedCells) {
+const isCellWalkable = (state, col, row, reservedCells) => {
   if (Math.abs(col) > MAP_RADIUS || Math.abs(row) > MAP_RADIUS) {
     return false
   }
@@ -65,7 +65,7 @@ function isCellWalkable(state, col, row, reservedCells) {
     !reservedCells.has(`${col}:${row}`)
 }
 
-function isTileSegmentWalkable(state, start, end, reservedCells) {
+const isTileSegmentWalkable = (state, start, end, reservedCells) => {
   const startX = start.x / TILE_SIZE
   const startY = start.y / TILE_SIZE
   const endX = end.x / TILE_SIZE
@@ -128,14 +128,14 @@ function isTileSegmentWalkable(state, start, end, reservedCells) {
   return col === endCol && row === endRow
 }
 
-export function isWalkableSegment(
+export const isWalkableSegment = (
   state,
   start,
   end,
   unitId,
   reservedCells,
   collisionCircles,
-) {
+) => {
   if (collisionCircles.some(circle =>
     segmentIntersectsCircle(start, end, circle),
   )) {
@@ -145,13 +145,13 @@ export function isWalkableSegment(
   return isTileSegmentWalkable(state, start, end, reservedCells)
 }
 
-export function smoothPath(
+export const smoothPath = (
   state,
   points,
   unitId,
   reservedCells,
   collisionCircles,
-) {
+) => {
   if (points.length < 3) return points.slice(1)
 
   const result = []
@@ -181,7 +181,7 @@ export function smoothPath(
   return result
 }
 
-export function heuristicDistance(fromCol, fromRow, toCol, toRow) {
+export const heuristicDistance = (fromCol, fromRow, toCol, toRow) => {
   const deltaX = Math.abs(toCol - fromCol)
   const deltaY = Math.abs(toRow - fromRow)
   const diagonal = Math.min(deltaX, deltaY)
@@ -189,7 +189,7 @@ export function heuristicDistance(fromCol, fromRow, toCol, toRow) {
   return Math.max(deltaX, deltaY) + (Math.SQRT2 - 1) * diagonal
 }
 
-export function pushOpenNode(heap, node) {
+export const pushOpenNode = (heap, node) => {
   let index = heap.length
   heap.push(node)
 
@@ -203,7 +203,7 @@ export function pushOpenNode(heap, node) {
   heap[index] = node
 }
 
-export function popOpenNode(heap) {
+export const popOpenNode = (heap) => {
   const first = heap[0]
   const last = heap.pop()
 
@@ -231,13 +231,13 @@ export function popOpenNode(heap) {
   return first
 }
 
-export function getPath(
+export const getPath = (
   state,
   unit,
   destination,
   reservedCells = new Set(),
   destinationRange = Infinity,
-) {
+) => {
   const startCol = Math.round(unit.x / TILE_SIZE)
   const startRow = Math.round(unit.y / TILE_SIZE)
   const start = cellIndex(startCol, startRow)

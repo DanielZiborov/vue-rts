@@ -1,7 +1,7 @@
 import { ensureFog, recomputeFog } from '@/store/game/fog'
 import { createRafLoop } from './useRafLoop'
 
-export function useFog(store) {
+export const useFog = (store) => {
   const state = store.state.game
   if (state) {
     ensureFog(state)

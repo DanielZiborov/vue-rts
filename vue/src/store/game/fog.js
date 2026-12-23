@@ -9,11 +9,11 @@ export const FOG_FLAGS = {
 
 const DEFAULT_VISION = 5
 
-function cellKey(col, row) {
+const cellKey = (col, row) => {
   return `${col}:${row}`
 }
 
-function createGroupFog() {
+const createGroupFog = () => {
   return {
     flags: {},
     rememberedBuildings: {},
@@ -22,7 +22,7 @@ function createGroupFog() {
   }
 }
 
-function groupIdsOf(state) {
+const groupIdsOf = (state) => {
   const ids = new Set([playerGroupOf(state)])
 
   ;(state.units || []).forEach(unit => ids.add(unit.groupId))
@@ -31,7 +31,7 @@ function groupIdsOf(state) {
   return [...ids]
 }
 
-function ensureGroupFog(fog, groupId) {
+const ensureGroupFog = (fog, groupId) => {
   if (!fog.groups[groupId]) fog.groups[groupId] = createGroupFog()
 
   const groupFog = fog.groups[groupId]
@@ -43,14 +43,14 @@ function ensureGroupFog(fog, groupId) {
   return groupFog
 }
 
-function hasVisionSources(state, groupId) {
+const hasVisionSources = (state, groupId) => {
   return (state.units || []).some(unit => unit.groupId === groupId) ||
     (state.buildings || []).some(
       building => building.groupId === groupId && !building.isResourceNode,
     )
 }
 
-export function ensureFog(state) {
+export const ensureFog = (state) => {
   if (!state.fog) {
     state.fog = {
       groups: {},
@@ -66,26 +66,26 @@ export function ensureFog(state) {
   return fog
 }
 
-export function playerGroupOf(state) {
+export const playerGroupOf = (state) => {
   return state.activeGroup || 1
 }
 
-export function getFlag(state, col, row) {
+export const getFlag = (state, col, row) => {
   const groupFog = state.fog?.groups?.[playerGroupOf(state)]
   if (groupFog?.revealAll) return FOG_FLAGS.VISIBLE
 
   return groupFog?.flags?.[cellKey(col, row)] || FOG_FLAGS.UNKNOWN
 }
 
-export function isCellVisible(state, col, row) {
+export const isCellVisible = (state, col, row) => {
   return getFlag(state, col, row) === FOG_FLAGS.VISIBLE
 }
 
-export function visionRadiusOf(entity) {
+export const visionRadiusOf = (entity) => {
   return getVisionRadius(entity)
 }
 
-export function recomputeFog(state) {
+export const recomputeFog = (state) => {
   const fog = ensureFog(state)
   let fogChanged = false
   groupIdsOf(state).forEach((groupId) => {
@@ -144,7 +144,7 @@ export function recomputeFog(state) {
   return fog
 }
 
-export function isUnitVisible(state, unit) {
+export const isUnitVisible = (state, unit) => {
   if (!unit) return false
   const player = playerGroupOf(state)
   if (unit.groupId === player) return true
@@ -157,7 +157,7 @@ export function isUnitVisible(state, unit) {
 
 export const isUnitCurrentlyVisible = isUnitVisible
 
-export function isBuildingVisible(state, building) {
+export const isBuildingVisible = (state, building) => {
   if (!building) return false
   const player = playerGroupOf(state)
   if (building.groupId === player) return true
@@ -171,7 +171,7 @@ export function isBuildingVisible(state, building) {
   return Boolean(groupFog.rememberedBuildings[building.id])
 }
 
-export function isBuildingCurrentlyVisible(state, building) {
+export const isBuildingCurrentlyVisible = (state, building) => {
   if (!building) return false
   const player = playerGroupOf(state)
   if (building.groupId === player) return true
@@ -182,15 +182,15 @@ export function isBuildingCurrentlyVisible(state, building) {
   )
 }
 
-export function filterVisibleUnits(state) {
+export const filterVisibleUnits = (state) => {
   return (state.units || []).filter(unit => isUnitVisible(state, unit))
 }
 
-export function filterVisibleBuildings(state) {
+export const filterVisibleBuildings = (state) => {
   return (state.buildings || []).filter(building => isBuildingVisible(state, building))
 }
 
-export function fogStats(state) {
+export const fogStats = (state) => {
   const fog = ensureFog(state)
   const groupFog = ensureGroupFog(fog, playerGroupOf(state))
   if (groupFog.revealAll) {

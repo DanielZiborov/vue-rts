@@ -10,11 +10,11 @@ import {
 } from './resources'
 import { nationName } from './nations'
 
-export function handleBuildMode(state, event) {
+export const handleBuildMode = (state, event) => {
   state.buildMode = event.buildingType
 }
 
-export function handleBuild(state, event) {
+export const handleBuild = (state, event) => {
   const definition = BUILDING_TYPES[event.buildingType]
   if (!definition) return
 
@@ -61,7 +61,7 @@ export function handleBuild(state, event) {
   }
 }
 
-export function handleSelfDestruct(state, event) {
+export const handleSelfDestruct = (state, event) => {
   const activeGroup = state.activeGroup || 1
   const selectedIds = new Set(
     (event.unitIds || []).filter((unitId) => {

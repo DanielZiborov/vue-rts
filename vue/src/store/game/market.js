@@ -14,14 +14,14 @@ export const MARKET_RATES = {
   gold: 8,
 }
 
-export function priceFor(giveType, getType, amount) {
+export const priceFor = (giveType, getType, amount) => {
   const giveRate = MARKET_RATES[giveType]
   const getRate = MARKET_RATES[getType]
   if (!giveRate || !getRate || giveType === getType) return 0
   return (Number(amount) || 0) * giveRate / getRate
 }
 
-export function exchange(state, giveType, getType, amount, groupId = state.activeGroup) {
+export const exchange = (state, giveType, getType, amount, groupId = state.activeGroup) => {
   ensureEconomyState(state)
   const tradeGroup = Number(groupId ?? state.activeGroup ?? 1)
   const quantity = Math.floor(Number(amount) || 0)

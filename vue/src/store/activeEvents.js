@@ -1,12 +1,12 @@
 // Снимок и восстановление активных событий: очередь, движение, добыча, статусы.
 import { createStorageRecord, RESOURCE_TYPES } from './game/resources'
 
-function clone(value) {
+const clone = (value) => {
   if (value == null) return value
   return JSON.parse(JSON.stringify(value))
 }
 
-export function captureActiveEvents(store) {
+export const captureActiveEvents = (store) => {
   const game = store.state.game || {}
   const events = store.state.events || {}
 
@@ -33,7 +33,7 @@ export function captureActiveEvents(store) {
   }
 }
 
-export function restoreActiveEvents(store, snapshot) {
+export const restoreActiveEvents = (store, snapshot) => {
   if (!snapshot) return
 
   // Восстанавливаем очередь событий.

@@ -1,6 +1,6 @@
 import { getCurrentInstance, onBeforeUnmount } from 'vue'
 
-export function createRafLoop(callback, options = {}) {
+export const createRafLoop = (callback, options = {}) => {
   const { interval = 0, immediate = false, autoStart = true } = options
   let frameId = 0
   let lastTime = 0

@@ -21,7 +21,7 @@ import { canSpawnUnits } from './buildings'
 
 export const SPAWN_BUILDING_CLEARANCE = 24
 
-export function findSpawnPosition(state, building) {
+export const findSpawnPosition = (state, building) => {
   const candidates = []
 
   for (let ring = 1; ring <= 8; ring++) {
@@ -74,7 +74,7 @@ export function findSpawnPosition(state, building) {
   return spawn ? { x: spawn.col * TILE_SIZE, y: spawn.row * TILE_SIZE } : null
 }
 
-export function handleSpawn(state, event) {
+export const handleSpawn = (state, event) => {
   const building = state.buildings.find(item =>
     item.id === event.buildingId &&
     item.groupId === state.activeGroup &&

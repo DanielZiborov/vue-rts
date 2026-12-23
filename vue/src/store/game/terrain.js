@@ -1,11 +1,11 @@
 export const TILE_SIZE = 50
 export const MAP_RADIUS = 30
 
-export function isWater(col, row) {
+export const isWater = (col, row) => {
   return row > -22 && row < 22 && Math.abs(col - Math.round(row * 0.35)) <= 1
 }
 
-export function createTerrain() {
+export const createTerrain = () => {
   const tiles = []
 
   for (let row = -MAP_RADIUS; row <= MAP_RADIUS; row++) {
@@ -24,11 +24,11 @@ export function createTerrain() {
   return tiles
 }
 
-export function cellIndex(col, row) {
+export const cellIndex = (col, row) => {
   return (row + MAP_RADIUS) * (MAP_RADIUS * 2 + 1) + col + MAP_RADIUS
 }
 
-export function indexCell(index) {
+export const indexCell = (index) => {
   const width = MAP_RADIUS * 2 + 1
 
   return {
@@ -37,7 +37,7 @@ export function indexCell(index) {
   }
 }
 
-export function tileAt(state, col, row) {
+export const tileAt = (state, col, row) => {
   if (Math.abs(col) > MAP_RADIUS || Math.abs(row) > MAP_RADIUS) {
     return null
   }
@@ -45,7 +45,7 @@ export function tileAt(state, col, row) {
   return state.terrain[cellIndex(col, row)]
 }
 
-export function buildingCoversCell(building, col, row) {
+export const buildingCoversCell = (building, col, row) => {
   return (
     col >= building.gridX &&
     col < building.gridX + building.size &&

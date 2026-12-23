@@ -52,8 +52,6 @@ const slotName = ref('Моя игра')
 const saved = ref([])
 const message = ref('')
 
-onMounted(refresh)
-
 const slots = computed(() =>
   SAVE_SLOTS.map((number) => ({
     number,
@@ -61,16 +59,18 @@ const slots = computed(() =>
   })),
 )
 
-function refresh() {
+const refresh = () => {
   saved.value = listSaveSlots()
 }
 
-function save(slot) {
+onMounted(refresh)
+
+const save = (slot) => {
   saved.value = saveGameToSlot(store, slot, { name: slotName.value })
   message.value = `Игра сохранена в слот ${slot}`
 }
 
-function load(slot) {
+const load = (slot) => {
   if (!loadGameFromSlot(store, slot)) {
     message.value = 'Не удалось загрузить слот'
     return
@@ -78,12 +78,12 @@ function load(slot) {
   message.value = `Загружен слот ${slot}`
 }
 
-function remove(slot) {
+const remove = (slot) => {
   saved.value = deleteSaveSlot(slot)
   message.value = `Слот ${slot} удалён`
 }
 
-function formatDate(timestamp) {
+const formatDate = (timestamp) => {
   if (!timestamp) return ''
   try {
     return new Date(timestamp).toLocaleString('ru-RU')
@@ -93,7 +93,7 @@ function formatDate(timestamp) {
 }
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .save-panel {
   display: grid;
   gap: 8px;

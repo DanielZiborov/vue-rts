@@ -56,7 +56,7 @@ const summary = computed(() =>
 )
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .economy-panel .resource-chips {
   display: flex;
   flex-wrap: wrap;

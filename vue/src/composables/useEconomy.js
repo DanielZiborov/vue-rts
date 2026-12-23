@@ -6,7 +6,7 @@ import {
 } from '@/store/game/resources'
 import { ensureFog, recomputeFog } from '@/store/game/fog'
 
-export function useEconomy(store) {
+export const useEconomy = (store) => {
   const state = () => store.state.game
 
   ensureEconomyState(state())

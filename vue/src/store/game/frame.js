@@ -14,7 +14,7 @@ import { updateAttack } from './combat'
 import { updateMovement } from './movement'
 import { finishIfGameOver } from './gameOver'
 
-function applyEvent(state, event) {
+const applyEvent = (state, event) => {
   switch (event.type) {
     case 'select':
       setSelection(state, event.unitIds, event.buildingId, event.append)
@@ -65,7 +65,7 @@ function applyEvent(state, event) {
   }
 }
 
-function updateUnit(state, unit, deltaTime) {
+const updateUnit = (state, unit, deltaTime) => {
   if (!state.units.some(current => current.id === unit.id)) return
 
   const command = unit.activeCommand
@@ -90,7 +90,7 @@ function updateUnit(state, unit, deltaTime) {
   updateMovement(state, unit, command, deltaTime)
 }
 
-export function applyFrame(state, { deltaTime, events }) {
+export const applyFrame = (state, { deltaTime, events }) => {
   events.forEach(event => applyEvent(state, event))
   if (state.isPaused || state.result) return
 
@@ -98,7 +98,7 @@ export function applyFrame(state, { deltaTime, events }) {
   finishIfGameOver(state)
 }
 
-export function advanceFrame({ commit, rootState }, deltaTime) {
+export const advanceFrame = ({ commit, rootState }, deltaTime) => {
   const queuedEvents = rootState.events.queue
   const scenarioEvent = queuedEvents.find(event => event.type === 'scenario')
   let events

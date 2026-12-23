@@ -47,7 +47,7 @@ const applySize = () => editor.initGrid(sizeInput.value)
 const clearAll = () => editor.clearAll()
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .map-editor {
   display: flex;
   flex-direction: column;

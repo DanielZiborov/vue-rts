@@ -36,11 +36,11 @@ export const UNIT_ROLES = {
   },
 }
 
-export function getUnitRoleProfile(role) {
+export const getUnitRoleProfile = (role) => {
   return UNIT_ROLES[role] || UNIT_ROLES.melee
 }
 
-export function applyUnitRole(unit, role) {
+export const applyUnitRole = (unit, role) => {
   const profile = getUnitRoleProfile(role)
 
   unit.role = profile.role
@@ -71,7 +71,7 @@ export function applyUnitRole(unit, role) {
   return unit
 }
 
-export function createUnit(id, groupId, x, y, role = 'melee') {
+export const createUnit = (id, groupId, x, y, role = 'melee') => {
   const unit = {
     id,
     type: 'unit',
@@ -91,6 +91,6 @@ export function createUnit(id, groupId, x, y, role = 'melee') {
   return applyUnitRole(unit, role)
 }
 
-export function findUnit(state, unitId) {
+export const findUnit = (state, unitId) => {
   return state.units.find(unit => unit.id === unitId)
 }

@@ -127,7 +127,7 @@ const popupStyle = computed(() => {
   return { left: `${left}px`, top: `${top}px` }
 })
 
-function trade() {
+const trade = () => {
   exchange(
     store.state.game,
     giveType.value,
@@ -137,7 +137,7 @@ function trade() {
   )
 }
 
-function handleKeydown(event) {
+const handleKeydown = (event) => {
   if (event.key === 'Escape') emit('close')
 }
 
@@ -145,7 +145,7 @@ onMounted(() => window.addEventListener('keydown', handleKeydown))
 onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .market-popup {
   position: fixed;
   z-index: 3000;

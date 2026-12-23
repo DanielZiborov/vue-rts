@@ -1,7 +1,7 @@
 import { tickGathering } from '@/store/game/gathering'
 import { createRafLoop } from './useRafLoop'
 
-export function useGathering(store) {
+export const useGathering = (store) => {
   const loop = createRafLoop((deltaMs) => {
     const state = store.state.game
     if (!state || state.isPaused || state.result || !deltaMs) return

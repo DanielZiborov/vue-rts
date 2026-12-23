@@ -21,17 +21,17 @@ export const BUILDING_TYPES = {
 export const UNIT_SPAWN_BUILDING_TYPES = ['barracks', 'outpost']
 export const ATTACKABLE_BUILDING_TYPES = ['barracks', 'outpost', 'storage']
 
-export function canSpawnUnits(building, groupId = null) {
+export const canSpawnUnits = (building, groupId = null) => {
   return Boolean(building) &&
     UNIT_SPAWN_BUILDING_TYPES.includes(building.type) &&
     (groupId == null || building.groupId === groupId)
 }
 
-export function isAttackableBuilding(building) {
+export const isAttackableBuilding = (building) => {
   return Boolean(building) && ATTACKABLE_BUILDING_TYPES.includes(building.type)
 }
 
-export function createBuilding(id, groupId, type, gridX, gridY) {
+export const createBuilding = (id, groupId, type, gridX, gridY) => {
   const definition = BUILDING_TYPES[type]
   const centerOffset = (definition.size - 1) / 2
   const health = getBuildingHealth(type)
@@ -51,7 +51,7 @@ export function createBuilding(id, groupId, type, gridX, gridY) {
   }
 }
 
-export function canBuildAt(state, type, gridX, gridY) {
+export const canBuildAt = (state, type, gridX, gridY) => {
   const definition = BUILDING_TYPES[type]
   if (!definition) return false
 

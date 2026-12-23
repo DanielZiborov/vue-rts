@@ -52,7 +52,7 @@ watch(result, () => {
 
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .session-stats {
   position: absolute;
   inset: 0;

@@ -184,7 +184,7 @@ const declareRivalry = (nationId) => {
 }
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .diplomacy-window {
   display: grid;
   gap: 10px;

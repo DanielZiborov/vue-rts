@@ -37,7 +37,7 @@ export const GATHER_SLOT_OFFSET = 46
 
 const EPSILON = 1e-6
 
-export function applyWorkerProfile(unit, workerState = 'idle') {
+export const applyWorkerProfile = (unit, workerState = 'idle') => {
   if (!unit) return unit
 
   applyUnitRole(unit, 'worker')
@@ -55,14 +55,14 @@ export function applyWorkerProfile(unit, workerState = 'idle') {
   return unit
 }
 
-export function createWorker(state, groupId, x, y) {
+export const createWorker = (state, groupId, x, y) => {
   const worker = createUnit(state.nextUnitId++, groupId, x, y, 'worker')
   applyWorkerProfile(worker, 'seek')
   state.units.push(worker)
   return worker
 }
 
-function ensureCargo(unit) {
+const ensureCargo = (unit) => {
   if (!unit.cargo || typeof unit.cargo !== 'object') {
     const cargo = createStorageRecord(0)
     const legacy = Number(unit.carrying || 0)
@@ -81,20 +81,20 @@ function ensureCargo(unit) {
   return unit.cargo
 }
 
-function cargoTypes(unit) {
+const cargoTypes = (unit) => {
   ensureCargo(unit)
   return RESOURCE_KEYS.filter(type => unit.cargo[type] > EPSILON)
 }
 
-function hasCargo(unit) {
+const hasCargo = (unit) => {
   return cargoTypes(unit).length > 0
 }
 
-function resourceName(type) {
+const resourceName = (type) => {
   return RESOURCE_TYPES[type]?.name || type
 }
 
-function storagePool(state, unit) {
+const storagePool = (state, unit) => {
   return (state.buildings || []).filter(
     building =>
       building.type === 'storage' &&
@@ -102,14 +102,14 @@ function storagePool(state, unit) {
   )
 }
 
-function storageCandidates(state, unit, types) {
+const storageCandidates = (state, unit, types) => {
   const typeList = Array.isArray(types) ? types : [types]
   return storagePool(state, unit).filter(building =>
     typeList.some(type => storageFreeSpace(building, type) > 0),
   )
 }
 
-function deliveryTarget(state, unit) {
+const deliveryTarget = (state, unit) => {
   const types = cargoTypes(unit)
   if (!types.length) return null
 
@@ -127,7 +127,7 @@ function deliveryTarget(state, unit) {
   return findNearest(storageCandidates(state, unit, types), unit)
 }
 
-function workersOnNode(state, nodeId, exceptId = null) {
+const workersOnNode = (state, nodeId, exceptId = null) => {
   return (state.units || []).filter(
     unit =>
       unit.worker &&
@@ -136,7 +136,7 @@ function workersOnNode(state, nodeId, exceptId = null) {
   )
 }
 
-function freeGatherSlot(state, nodeId, exceptId = null) {
+const freeGatherSlot = (state, nodeId, exceptId = null) => {
   const used = new Set(
     workersOnNode(state, nodeId, exceptId)
       .map(unit => unit.gatherSlot)
@@ -154,14 +154,14 @@ const DELIVERY_SLOTS_PER_RING = 12
 const DELIVERY_SLOT_ANGLE_STEP = Math.PI * 2 / DELIVERY_SLOTS_PER_RING
 const DELIVERY_RING_SPACING = UNIT_MIN_DISTANCE + 12
 
-function gatherRadius(building) {
+const gatherRadius = (building) => {
   return Math.max(
     GATHER_RADIUS,
     building.size * TILE_SIZE / 2 + GATHER_SLOT_OFFSET,
   )
 }
 
-function gatherPosition(node, slot) {
+const gatherPosition = (node, slot) => {
   const angle = GATHER_SLOT_ANGLES[slot] ?? GATHER_SLOT_ANGLES[0]
   const radius = gatherRadius(node)
   return {
@@ -170,7 +170,7 @@ function gatherPosition(node, slot) {
   }
 }
 
-function deliverySlot(state, unit) {
+const deliverySlot = (state, unit) => {
   let index = 0
 
   ;(state.units || []).forEach((item) => {
@@ -186,7 +186,7 @@ function deliverySlot(state, unit) {
   return index
 }
 
-function deliveryPosition(state, storage, unit) {
+const deliveryPosition = (state, storage, unit) => {
   const slot = deliverySlot(state, unit)
   const ring = Math.floor(slot / DELIVERY_SLOTS_PER_RING)
   const angle = -Math.PI / 2 +
@@ -198,12 +198,12 @@ function deliveryPosition(state, storage, unit) {
   }
 }
 
-function releaseNode(unit) {
+const releaseNode = (unit) => {
   unit.gatherNodeId = null
   unit.gatherSlot = null
 }
 
-function stopCommands(unit) {
+const stopCommands = (unit) => {
   unit.activeCommand = null
   unit.commandQueue = []
   unit.path = []
@@ -212,7 +212,7 @@ function stopCommands(unit) {
   unit.workerPathKey = null
 }
 
-function claimGatherSlot(state, unit, node) {
+const claimGatherSlot = (state, unit, node) => {
   if (unit.gatherNodeId === node.id && Number.isInteger(unit.gatherSlot)) {
     return unit.gatherSlot
   }
@@ -225,7 +225,7 @@ function claimGatherSlot(state, unit, node) {
   return slot
 }
 
-export function orderWorkerToNode(state, unit, node) {
+export const orderWorkerToNode = (state, unit, node) => {
   if (!unit || !unit.worker || !node || !node.isResourceNode) return false
   if (node.supply <= 0) return false
 
@@ -237,13 +237,13 @@ export function orderWorkerToNode(state, unit, node) {
   return true
 }
 
-function moveWorkerToward(
+const moveWorkerToward = (
   state,
   unit,
   target,
   deltaTime,
   arriveDistance = 1,
-) {
+) => {
   const distanceToTarget = Math.hypot(target.x - unit.x, target.y - unit.y)
   if (distanceToTarget <= arriveDistance) {
     unit.workerPath = []
@@ -321,19 +321,19 @@ function moveWorkerToward(
   return false
 }
 
-function nearestNode(state, unit) {
+const nearestNode = (state, unit) => {
   const nodes = (state.buildings || []).filter(
     building => building.isResourceNode && building.supply > 0,
   )
   return findNearest(nodes, unit)
 }
 
-function snapAmount(value) {
+const snapAmount = (value) => {
   const nearest = Math.round(value)
   return Math.abs(value - nearest) <= EPSILON ? nearest : value
 }
 
-function deposit(state, unit, storage) {
+const deposit = (state, unit, storage) => {
   let delivered = 0
 
   cargoTypes(unit).forEach((type) => {
@@ -400,7 +400,7 @@ function deposit(state, unit, storage) {
   )
 }
 
-function updateWorker(state, unit, deltaTime) {
+const updateWorker = (state, unit, deltaTime) => {
   ensureCargo(unit)
   const capacity = unit.carryCapacity || CARRY_CAPACITY
 
@@ -498,7 +498,7 @@ function updateWorker(state, unit, deltaTime) {
   }
 }
 
-function applyUnitSeparation(state) {
+const applyUnitSeparation = (state) => {
   const units = state.units || []
 
   for (let pass = 0; pass < 2; pass++) {
@@ -554,7 +554,7 @@ function applyUnitSeparation(state) {
   })
 }
 
-export function tickGathering(state, deltaTime) {
+export const tickGathering = (state, deltaTime) => {
   ensureEconomyState(state)
   if (!deltaTime || deltaTime <= 0) return
 
@@ -569,14 +569,14 @@ export function tickGathering(state, deltaTime) {
   applyUnitSeparation(state)
 }
 
-export function assignWorkerToNode(worker, node) {
+export const assignWorkerToNode = (worker, node) => {
   if (!worker || !node) return
   applyWorkerProfile(worker, 'seek')
   worker.gatherNodeId = node.id
   worker.gatherSlot = null
 }
 
-export function handleBuildingCommand(state, event) {
+export const handleBuildingCommand = (state, event) => {
   const buildingId = event.buildingId ?? event.targetId
   const building = (state.buildings || []).find(item => item.id === buildingId)
   if (!building) return
@@ -654,6 +654,6 @@ export function handleBuildingCommand(state, event) {
   }
 }
 
-export function nearestResourceNodeFor(state, position) {
+export const nearestResourceNodeFor = (state, position) => {
   return nearestNode(state, position)
 }
