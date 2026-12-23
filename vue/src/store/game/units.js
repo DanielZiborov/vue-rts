@@ -30,7 +30,7 @@ export const UNIT_ROLES = {
     attackRange: 0,
     attackPower: 0,
     attackSpeed: 1,
-    speed: 55,
+    speed: 100,
     visionRadius: 4,
     worker: true,
   },

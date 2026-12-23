@@ -27,6 +27,12 @@ export const BASE_RESOURCES = { wood: 120, stone: 80, ore: 40, gold: 60 }
 export const MARKET_COMMISSION = 0.1
 export const STORAGE_CAPACITY = 100
 export const RESOURCE_KEYS = Object.keys(RESOURCE_TYPES)
+const RESOURCE_EPSILON = 1e-6
+
+function snapResourceAmount(value) {
+  const nearest = Math.round(value)
+  return Math.abs(value - nearest) <= RESOURCE_EPSILON ? nearest : value
+}
 
 export function createStorageRecord(value = 0) {
   return RESOURCE_KEYS.reduce((record, key) => {
@@ -195,7 +201,7 @@ export function formatMissingResources(state, cost, groupId) {
 export function addResources(state, type, amount, groupId) {
   if (!type || !amount) return
   const pile = getGroupResources(state, groupId)
-  pile[type] = (pile[type] || 0) + amount
+  pile[type] = snapResourceAmount((pile[type] || 0) + amount)
 }
 
 function isPlacementFree(state, type, col, row) {

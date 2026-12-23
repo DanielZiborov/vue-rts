@@ -3,6 +3,8 @@ import { collisionDistance } from './collision'
 import { getBuildingCollisionRadius } from './buildingCollision'
 import { getPath } from './pathfinding'
 import { areAtWar } from './nations'
+import { isAttackableBuilding } from './buildings'
+import { ensureStorage, getGroupResources, RESOURCE_KEYS } from './resources'
 import {
   isBuildingCurrentlyVisible,
   isUnitVisible,
@@ -32,7 +34,10 @@ export const getCommandPath = (state, unit, command) => {
   if (command.type === 'attack') {
     const target = findTarget(state, command.targetType, command.targetId)
 
-    return target ? getAttackPath(state, unit, target, command.targetType) ?? [] : []
+    return target &&
+      (command.targetType !== 'building' || isAttackableBuilding(target))
+      ? getAttackPath(state, unit, target, command.targetType) ?? []
+      : []
   }
 
   return getPath(state, unit, command.destination) ?? []
@@ -49,6 +54,7 @@ export const updateAttack = (state, unit, command, deltaTime, startNextCommand,)
 
   if (
     !target ||
+    (command.targetType === 'building' && !isAttackableBuilding(target)) ||
     target.groupId <= 0 ||
     target.groupId === unit.groupId ||
     !areAtWar(state, unit.groupId, target.groupId) ||
@@ -77,6 +83,16 @@ export const updateAttack = (state, unit, command, deltaTime, startNextCommand,)
 
       if (target.health <= 0) {
         if (command.targetType === 'building') {
+          if (target.type === 'storage') {
+            ensureStorage(target)
+            const resources = getGroupResources(state, target.groupId)
+            RESOURCE_KEYS.forEach((type) => {
+              resources[type] = Math.max(
+                0,
+                (resources[type] || 0) - target.stored[type],
+              )
+            })
+          }
           state.buildings = state.buildings.filter(item => item.id !== target.id)
           if (state.selectedBuildingId === target.id) {
             state.selectedBuildingId = null

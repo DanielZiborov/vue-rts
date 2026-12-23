@@ -1,5 +1,5 @@
 <template>
-  <div class="game-result">
+  <div class="game-result" @mousedown.stop @contextmenu.stop.prevent>
     <strong>
       {{ result.winner ? `Победила нация «${nationName(result.winner)}»` : 'Ничья' }}
     </strong>

@@ -2,6 +2,7 @@ import { TILE_SIZE } from './terrain'
 import { findUnit } from './units'
 import { getPath } from './pathfinding'
 import { findTarget, getAttackPath } from './combat'
+import { isAttackableBuilding } from './buildings'
 import { areAtWar } from './nations'
 import { isBuildingCurrentlyVisible, isUnitVisible } from './fog'
 
@@ -24,6 +25,7 @@ export const startCommand = (state, unit, command, reservedCells = new Set()) =>
 
     if (
       !target ||
+      (command.targetType === 'building' && !isAttackableBuilding(target)) ||
       target.groupId <= 0 ||
       target.groupId === unit.groupId ||
       !areAtWar(state, unit.groupId, target.groupId) ||

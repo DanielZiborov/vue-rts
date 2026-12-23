@@ -15,8 +15,12 @@
       <div class="roof-left"></div>
       <div class="roof-right"></div>
     </div>
-    <BuildingHealthBar :health="health" :max-health="maxHealth" />
     </template>
+    <BuildingHealthBar
+      v-if="showsHealth"
+      :health="health"
+      :max-health="maxHealth"
+    />
   </div>
 </template>
 
@@ -62,6 +66,9 @@ const currentBuilding = computed(() => {
 const kind = computed(() => currentBuilding.value?.type || 'barracks')
 
 const isEconomyVisual = computed(() => ECONOMY_KINDS.includes(kind.value))
+const showsHealth = computed(() =>
+  kind.value === 'storage' || !isEconomyVisual.value,
+)
 
 const buildingStyle = computed(() => ({
   left: `${props.x}px`,
@@ -72,7 +79,8 @@ const buildingStyle = computed(() => ({
 const groupStyle = computed(() => getGroupStyle(props.groupId))
 
 const buildingTitle = computed(() => {
-  const base = `${props.name} · ${nationName(props.groupId)}`
+  const nation = nationName(props.groupId)
+  const base = nation ? `${props.name} · ${nation}` : props.name
   if (kind.value === 'market') return base
   if (kind.value === 'storage') {
     const stored = currentBuilding.value?.stored
@@ -83,7 +91,7 @@ const buildingTitle = computed(() => {
         `${info.icon} ${Math.floor(Number(record[key] || 0))}/${capacity}`,
       )
       .join(' · ')
-    return `${base} · ${contents}`
+    return `${base} · HP ${Math.ceil(props.health)} · ${contents}`
   }
   if (currentBuilding.value?.isResourceNode) {
     return `${base} · запас ${Math.floor(currentBuilding.value.supply ?? 0)}`

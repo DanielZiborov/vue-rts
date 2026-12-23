@@ -35,6 +35,15 @@ export const useSelection = (context: SelectionContext) => {
   })
 
   const selectUnit = (unitId: number, event: MouseEvent) => {
+    const selectedIds = context.selectedUnitIds.value
+    if (selectedIds.includes(unitId) && !event.shiftKey) {
+      context.enqueue({
+        type: 'select',
+        unitIds: selectedIds.filter(id => id !== unitId)
+      })
+      return
+    }
+
     context.enqueue({
       type: 'select',
       unitIds: [unitId],

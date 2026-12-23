@@ -1,4 +1,10 @@
-import { applyUnitRole, createUnit, findUnit } from './units'
+import {
+  CARRY_CAPACITY,
+  applyUnitRole,
+  createUnit,
+  findUnit,
+  getUnitRoleProfile,
+} from './units'
 import { orderUnits } from './commands'
 import { getPath } from './pathfinding'
 import { TILE_SIZE } from './terrain'
@@ -18,10 +24,11 @@ import {
   storageFreeSpace,
 } from './resources'
 import { nationName } from './nations'
+import { isAttackableBuilding } from './buildings'
 
 export const GATHER_RATE = 1
-export const CARRY_CAPACITY = 10
-export const WORKER_SPEED = 55
+export { CARRY_CAPACITY }
+export const WORKER_SPEED = getUnitRoleProfile('worker').speed
 export const CONVERT_WORKER_COST = { gold: 10 }
 export const MAX_WORKERS_PER_NODE = 3
 export const UNIT_MIN_DISTANCE = 36
@@ -321,6 +328,11 @@ function nearestNode(state, unit) {
   return findNearest(nodes, unit)
 }
 
+function snapAmount(value) {
+  const nearest = Math.round(value)
+  return Math.abs(value - nearest) <= EPSILON ? nearest : value
+}
+
 function deposit(state, unit, storage) {
   let delivered = 0
 
@@ -332,8 +344,8 @@ function deposit(state, unit, storage) {
     if (amount <= EPSILON) return
 
     addResources(state, type, amount, storage.groupId ?? unit.groupId)
-    storage.stored[type] = (storage.stored[type] || 0) + amount
-    unit.cargo[type] -= amount
+    storage.stored[type] = snapAmount((storage.stored[type] || 0) + amount)
+    unit.cargo[type] = snapAmount(unit.cargo[type] - amount)
     delivered += amount
 
     if (unit.cargo[type] <= EPSILON) unit.cargo[type] = 0
@@ -453,6 +465,7 @@ function updateWorker(state, unit, deltaTime) {
   }
 
   if (unit.cargo[node.resourceType] >= capacity - EPSILON) {
+    unit.cargo[node.resourceType] = capacity
     unit.workerState = 'deliver'
     return
   }
@@ -468,17 +481,19 @@ function updateWorker(state, unit, deltaTime) {
 
   if (amount <= 0) return
 
-  unit.cargo[node.resourceType] += amount
-  node.supply = Math.max(0, node.supply - amount)
+  unit.cargo[node.resourceType] = snapAmount(unit.cargo[node.resourceType] + amount)
+  node.supply = snapAmount(Math.max(0, node.supply - amount))
 
   if (node.supply <= EPSILON) {
     node.supply = 0
+    unit.cargo[node.resourceType] = snapAmount(unit.cargo[node.resourceType])
     releaseNode(unit)
     unit.workerState = hasCargo(unit) ? 'deliver' : 'idle'
     return
   }
 
   if (unit.cargo[node.resourceType] >= capacity - EPSILON) {
+    unit.cargo[node.resourceType] = capacity
     unit.workerState = 'deliver'
   }
 }
@@ -630,6 +645,7 @@ export function handleBuildingCommand(state, event) {
       destination,
     }, event.append)
   } else if (rest.length && building.groupId > 0) {
+    if (!isAttackableBuilding(building)) return
     orderUnits(state, rest, {
       type: 'attack',
       targetType: 'building',

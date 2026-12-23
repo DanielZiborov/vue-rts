@@ -3,6 +3,7 @@ import {
   isBuildingCurrentlyVisible,
   isUnitVisible,
 } from '@/store/game/fog'
+import { isAttackableBuilding } from '@/store/game/buildings'
 
 interface GameEntity {
   id: number
@@ -82,6 +83,10 @@ export const useCommands = (context: CommandContext) => {
         } else if (entityType === 'building') {
           const target = game.buildings.find(entity => entity.id === targetId)
           if (!target || !isBuildingCurrentlyVisible(game, target)) {
+            return
+          }
+          if (target.groupId > 0 && target.groupId !== game.activeGroup &&
+            !isAttackableBuilding(target)) {
             return
           }
 

@@ -29,8 +29,8 @@
 @use '@/assets/styles/tokens' as tokens;
 
 .page {
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  min-height: 100vh;
   box-sizing: border-box;
 
   padding: 40px;

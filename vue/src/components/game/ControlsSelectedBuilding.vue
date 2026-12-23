@@ -55,7 +55,7 @@ const statusText = computed(() => {
   const building = selectedBuilding.value
   if (!building) return ''
   if (building.type === 'market') return ''
-  if (building.type === 'storage') return ''
+  if (building.type === 'storage') return ` · HP ${Math.ceil(building.health)}`
   if (building.isResourceNode) return ` · запас: ${Math.floor(building.supply ?? 0)}`
   return ` · HP ${Math.ceil(building.health)}`
 })

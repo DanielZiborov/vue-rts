@@ -1,5 +1,5 @@
 <template>
-  <div class="game-hud">
+  <div class="game-hud" @mousedown.stop @contextmenu.stop.prevent>
     <aside class="game-controls">
       <ControlsHeader
         :active-group="activeGroup"
@@ -312,4 +312,3 @@ function togglePause() {
   }
 }
 </style>
-
