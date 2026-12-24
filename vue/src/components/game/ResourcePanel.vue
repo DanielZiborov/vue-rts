@@ -1,13 +1,13 @@
 <template>
   <div class="controls-section economy-panel" :title="summary">
-    <div class="resource-chips">
+    <div class="economy-panel__chips">
       <span
         v-for="type in typeList"
         :key="type"
-        class="resource-chip"
+        class="economy-panel__chip"
         :title="`${resourceTypes[type].name}: ${resources[type]}`"
       >
-        <span class="resource-icon">{{ resourceTypes[type].icon }}</span>
+        <span class="economy-panel__icon">{{ resourceTypes[type].icon }}</span>
         {{ resources[type] }}
       </span>
     </div>
@@ -57,23 +57,28 @@ const summary = computed(() =>
 </script>
 
 <style scoped lang="scss">
-.economy-panel .resource-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
+@use '@/assets/styles/tokens' as tokens;
 
-.resource-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 7px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  font-size: 12px;
-}
+.economy-panel {
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
 
-.resource-icon {
-  font-size: 13px;
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    color: tokens.$color-light;
+    font-size: 12px;
+  }
+
+  &__icon {
+    font-size: 13px;
+  }
 }
 </style>

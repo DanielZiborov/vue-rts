@@ -1,10 +1,11 @@
 <template>
   <div class="controls-section workers-panel">
-    <strong>Рабочие и добыча</strong>
+    <strong class="workers-panel__title">Рабочие и добыча</strong>
 
-    <div class="controls-row">
+    <div class="controls-section__row workers-panel__row">
       <button
         type="button"
+        class="workers-panel__button"
         :disabled="!canConvertSelected"
         :title="convertTitle"
         @click="convertSelected"
@@ -13,6 +14,7 @@
       </button>
       <button
         type="button"
+        class="workers-panel__button"
         :disabled="!canAssignNearest"
         :title="assignTitle"
         @click="assignNearest"
@@ -21,7 +23,7 @@
       </button>
     </div>
 
-    <small v-if="hint">{{ hint }}</small>
+    <small v-if="hint" class="workers-panel__hint">{{ hint }}</small>
   </div>
 </template>
 
@@ -193,3 +195,26 @@ const assignNearest = () => {
   )
 }
 </script>
+
+<style scoped lang="scss">
+@use '@/assets/styles/tokens' as tokens;
+@use '@/assets/styles/mixins' as mixins;
+
+.workers-panel {
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__button {
+    @include mixins.control;
+    @include mixins.interactive;
+  }
+
+  &__hint {
+    color: tokens.$color-muted;
+    font-size: 11px;
+  }
+}
+</style>

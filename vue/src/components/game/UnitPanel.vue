@@ -1,22 +1,29 @@
 <template>
   <div v-if="building" class="controls-section unit-panel">
-    <strong>Армия</strong>
-    <div class="controls-row">
+    <strong class="unit-panel__title">Армия</strong>
+    <div class="controls-section__row unit-panel__row">
       <button
         v-for="option in options"
         :key="option.role"
         type="button"
+        class="unit-panel__button"
         :disabled="!option.affordable"
         :title="buttonTitle(option)"
         @click="buyUnit(option.role)"
       >
-        <span>{{ option.label }}</span>
-        <span class="unit-cost">
-          <span v-for="item in option.cost" :key="item.key">{{ item.icon }}{{ item.amount }}</span>
+        <span class="unit-panel__label">{{ option.label }}</span>
+        <span class="unit-panel__cost">
+          <span
+            v-for="item in option.cost"
+            :key="item.key"
+            class="unit-panel__cost-item"
+          >{{ item.icon }}{{ item.amount }}</span>
         </span>
       </button>
     </div>
-    <small v-if="!anyAffordable">Не хватает: {{ missing }}</small>
+    <small v-if="!anyAffordable" class="unit-panel__hint">
+      Не хватает: {{ missing }}
+    </small>
   </div>
 </template>
 
@@ -90,17 +97,30 @@ const buyUnit = (role) => {
 </script>
 
 <style scoped lang="scss">
-.unit-panel button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
+@use '@/assets/styles/tokens' as tokens;
 
-.unit-cost {
-  display: inline-flex;
-  gap: 6px;
-  font-size: 12px;
-  opacity: 0.85;
+.unit-panel {
+  &__button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__cost {
+    display: inline-flex;
+    gap: 6px;
+    font-size: 12px;
+    opacity: 0.85;
+  }
+
+  &__cost-item {
+    white-space: nowrap;
+  }
+
+  &__hint {
+    color: tokens.$color-danger;
+    font-size: 11px;
+  }
 }
 </style>
