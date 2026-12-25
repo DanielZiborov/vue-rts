@@ -11,9 +11,18 @@ import SessionStats from '@/components/game/SessionStats.vue'
 </script>
 
 <style scoped lang="scss">
+@use '@/assets/styles/tokens' as tokens;
+
 .game-page {
+  position: relative;
   width: 100vw;
   height: 100vh;
   overflow: hidden;
+  background: tokens.$color-page;
+
+  &:fullscreen {
+    width: 100vw;
+    height: 100vh;
+  }
 }
 </style>

@@ -1,9 +1,9 @@
 <template>
   <div class="game-result" @mousedown.stop @contextmenu.stop.prevent>
-    <strong>
+    <strong class="game-result__title">
       {{ result.winner ? `Победила нация «${nationName(result.winner)}»` : 'Ничья' }}
     </strong>
-    <button type="button" @click="$emit('restart', scenario)">
+    <button type="button" class="game-result__button" @click="$emit('restart', scenario)">
       Начать заново
     </button>
   </div>
@@ -26,10 +26,10 @@ defineEmits<{
 
 <style scoped lang="scss">
 @use '@/assets/styles/tokens' as tokens;
+@use '@/assets/styles/mixins' as mixins;
 
 .game-result {
-  position: absolute;
-  inset: 0;
+  @include mixins.absolute-fill;
   display: grid;
   align-content: center;
   justify-items: center;
@@ -39,9 +39,11 @@ defineEmits<{
   font-size: 24px;
   z-index: 3000;
 
-  button {
+  &__button {
+    @include mixins.control;
+    @include mixins.interactive;
     padding: 8px 14px;
-    cursor: pointer;
+    font-size: 14px;
   }
 }
 </style>
