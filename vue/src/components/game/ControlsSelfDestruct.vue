@@ -1,7 +1,7 @@
 <template>
-  <div v-if="selectedUnitIds.length && !selectedBuilding" class="controls-section">
-    <strong>Действия</strong>
-    <button type="button" @click="selfDestruct">
+  <div v-if="selectedUnitIds.length && !selectedBuilding" class="controls-section controls-self-destruct">
+    <strong class="controls-self-destruct__title">Действия</strong>
+    <button type="button" class="controls-self-destruct__button" @click="selfDestruct">
       Самоуничтожение
     </button>
   </div>
@@ -22,3 +22,14 @@ const selfDestruct = () => {
   })
 }
 </script>
+
+<style scoped lang="scss">
+@use '@/assets/styles/mixins' as mixins;
+
+.controls-self-destruct {
+  &__button {
+    @include mixins.control;
+    @include mixins.interactive;
+  }
+}
+</style>

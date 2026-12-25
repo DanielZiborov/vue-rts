@@ -1,13 +1,22 @@
 <template>
-  <div v-if="selectedUnits.length && !selectedBuilding" class="controls-section">
-    <strong>Выбрано</strong>
-    <span>{{ selectedUnits.length }} персонаж(а) · {{ nationName(selectedUnits[0].groupId) }}</span>
-    <span v-if="selectedUnits.length === 1">
+  <div
+    v-if="selectedUnits.length && !selectedBuilding"
+    class="controls-section controls-selected-units"
+  >
+    <strong class="controls-selected-units__title">Выбрано</strong>
+    <span class="controls-selected-units__summary">
+      {{ selectedUnits.length }} персонаж(а) · {{ nationName(selectedUnits[0].groupId) }}
+    </span>
+    <span v-if="selectedUnits.length === 1" class="controls-selected-units__details">
       HP {{ Math.ceil(selectedUnits[0].health) }} · атака {{ selectedUnits[0].attackPower }}
       · скорость {{ selectedUnits[0].speed }} · перезарядка {{ selectedUnits[0].attackSpeed }}/с
     </span>
-    <div v-if="workerCargo.length" class="worker-cargo">
-      <span v-for="line in workerCargo" :key="line.id" class="worker-cargo-line">
+    <div v-if="workerCargo.length" class="controls-selected-units__cargo">
+      <span
+        v-for="line in workerCargo"
+        :key="line.id"
+        class="controls-selected-units__cargo-line"
+      >
         <template v-if="selectedUnits.length > 1">Рабочий #{{ line.id }}: </template>
         <template v-if="line.items.length">
           Груз:
@@ -64,13 +73,22 @@ const workerCargo = computed(() =>
 </script>
 
 <style scoped lang="scss">
-.worker-cargo {
-  display: grid;
-  gap: 2px;
-  font-size: 12px;
-}
+@use '@/assets/styles/tokens' as tokens;
 
-.worker-cargo-line {
-  white-space: nowrap;
+.controls-selected-units {
+  &__details {
+    color: tokens.$color-muted;
+    font-size: 12px;
+  }
+
+  &__cargo {
+    display: grid;
+    gap: 2px;
+    font-size: 12px;
+  }
+
+  &__cargo-line {
+    white-space: nowrap;
+  }
 }
 </style>
