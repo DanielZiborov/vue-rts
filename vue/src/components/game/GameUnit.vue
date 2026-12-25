@@ -1,32 +1,32 @@
 <template>
   <div
-      class="unit"
-      :class="[{ selected }, `unit--group-${groupId}`]"
-      :style="[unitStyle, groupStyle]"
-      v-bind="entityAttributes"
-      @click.stop="$emit('select', $event)"
+    class="game-unit"
+    :class="[{ 'game-unit--selected': selected }, `game-unit--group-${groupId}`]"
+    :style="[unitStyle, groupStyle]"
+    v-bind="entityAttributes"
+    @click.stop="$emit('select', $event)"
   >
-    <div class="unit-shadow" />
+    <div class="game-unit__shadow" />
     <UnitHealthBar :health="health" :max-health="maxHealth" />
 
     <UnitOutfit
-        :group-id="groupId"
-        :direction="direction ?? 2"
-        :attack-range="attackRange ?? 65"
-        :attack-type="attackType"
-        :role="role"
-        :worker="worker ?? false"
-        :attack-animation-id="attackAnimationId ?? 0"
+      :group-id="groupId"
+      :direction="direction ?? 2"
+      :attack-range="attackRange ?? 65"
+      :attack-type="attackType"
+      :role="role"
+      :worker="worker ?? false"
+      :attack-animation-id="attackAnimationId ?? 0"
     />
     <div
-        v-if="hitAnimationId"
-        :key="hitAnimationId"
-        class="damage-star"
+      v-if="hitAnimationId"
+      :key="hitAnimationId"
+      class="game-unit__damage-star"
     >
       ✦
     </div>
 
-    <div v-if="selected" class="selection-circle" />
+    <div v-if="selected" class="game-unit__selection-circle" />
   </div>
 </template>
 
@@ -71,16 +71,17 @@ const unitStyle = computed(() => ({
 const groupStyle = computed(() => getGroupStyle(props.groupId))
 
 const entityAttributes = computed(() => getEntityAttributes(
-    'unit',
-    props.unitId,
-    `${nationName(props.groupId)} · HP ${Math.ceil(props.health)}`,
+  'unit',
+  props.unitId,
+  `${nationName(props.groupId)} · HP ${Math.ceil(props.health)}`,
 ))
 </script>
 
 <style scoped lang="scss">
 @use '@/assets/styles/tokens' as tokens;
+@use '@/assets/styles/mixins' as mixins;
 
-.unit {
+.game-unit {
   position: absolute;
   left: 0;
   top: 0;
@@ -90,40 +91,39 @@ const entityAttributes = computed(() => getEntityAttributes(
   cursor: pointer;
   z-index: 10;
   pointer-events: auto;
-}
 
-.unit-shadow {
-  position: absolute;
-  left: 50%;
-  bottom: 1px;
-  width: 30px;
-  height: 12px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.3);
-  transform: translateX(-50%);
-}
+  &__shadow {
+    position: absolute;
+    @include mixins.center-x;
+    bottom: 1px;
+    width: 30px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.3);
+  }
 
-.selection-circle {
-  position: absolute;
-  left: 50%;
-  bottom: -1px;
-  width: 36px;
-  height: 16px;
-  border: 2px solid tokens.$color-selection;
-  border-radius: 50%;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-.damage-star {
-  position: absolute;
-  z-index: 20;
-  left: 50%;
-  top: -12px;
-  color: #ffe66d;
-  font-size: 23px;
-  font-weight: bold;
-  pointer-events: none;
-  animation: damage-star-animation 0.45s ease-out forwards;
+  &__selection-circle {
+    position: absolute;
+    @include mixins.center-x;
+    bottom: -1px;
+    width: 36px;
+    height: 16px;
+    border: 2px solid tokens.$color-selection;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  &__damage-star {
+    position: absolute;
+    z-index: 20;
+    left: 50%;
+    top: -12px;
+    color: #ffe66d;
+    font-size: 23px;
+    font-weight: bold;
+    pointer-events: none;
+    animation: damage-star-animation 0.45s ease-out forwards;
+  }
 }
 
 @keyframes damage-star-animation {

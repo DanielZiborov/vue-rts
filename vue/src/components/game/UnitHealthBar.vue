@@ -1,6 +1,6 @@
 <template>
   <div class="unit-health">
-    <span :style="{ width: `${healthPercent}%` }" />
+    <span class="unit-health__fill" :style="{ width: `${healthPercent}%` }" />
   </div>
 </template>
 
@@ -20,20 +20,22 @@ const healthPercent = computed(() =>
 </script>
 
 <style scoped lang="scss">
+@use '@/assets/styles/tokens' as tokens;
+@use '@/assets/styles/mixins' as mixins;
+
 .unit-health {
   position: absolute;
-  left: 50%;
+  @include mixins.center-x;
   top: 0;
   width: 30px;
   height: 4px;
-  background: #351f1f;
-  transform: translateX(-50%);
+  background: tokens.$color-health-bg;
   z-index: 2;
 
-  span {
+  &__fill {
     display: block;
     height: 100%;
-    background: #54df63;
+    background: tokens.$color-health;
   }
 }
 </style>
