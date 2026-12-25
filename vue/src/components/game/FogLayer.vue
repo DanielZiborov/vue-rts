@@ -3,8 +3,8 @@
     <div
       v-for="cell in hiddenCells"
       :key="cell.id"
-      class="fog-cell"
-      :class="`fog-cell--${cell.flag}`"
+      class="fog-layer__cell"
+      :class="`fog-layer__cell--${cell.flag}`"
       :style="{
         left: `${worldToScreenX(cell.x, cell.y)}px`,
         top: `${worldToScreenY(cell.x, cell.y)}px`,
@@ -13,10 +13,10 @@
       }"
     />
 
-    <div class="fog-legend">
-      <span class="fog-dot fog-dot--visible" /> видно
-      <span class="fog-dot fog-dot--memory" /> в памяти
-      <span class="fog-dot fog-dot--unknown" /> неизвестно
+    <div class="fog-layer__legend">
+      <span class="fog-layer__dot fog-layer__dot--visible" /> видно
+      <span class="fog-layer__dot fog-layer__dot--memory" /> в памяти
+      <span class="fog-layer__dot fog-layer__dot--unknown" /> неизвестно
     </div>
   </div>
 </template>
@@ -72,49 +72,60 @@ const stats = computed(() => {
 </script>
 
 <style scoped lang="scss">
+@use '@/assets/styles/tokens' as tokens;
+@use '@/assets/styles/mixins' as mixins;
+
 .fog-layer {
-  position: absolute;
-  inset: 0;
+  @include mixins.absolute-fill;
   pointer-events: none;
   z-index: 1400;
-}
 
-.fog-cell {
-  position: absolute;
-  transform: translate(-50%, -50%) scale(1.03);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-}
+  &__cell {
+    position: absolute;
+    transform: translate(-50%, -50%) scale(1.03);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 
-.fog-cell--unknown {
-  background: #020905;
-}
+    &--unknown {
+      background: #020905;
+    }
 
-.fog-cell--memory {
-  background: rgba(18, 44, 30, 0.42);
-}
+    &--memory {
+      background: rgba(18, 44, 30, 0.42);
+    }
+  }
 
-.fog-legend {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: rgba(8, 15, 11, 0.85);
-  color: #dfe8df;
-  font: 11px Arial, sans-serif;
-}
+  &__legend {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(8, 15, 11, 0.85);
+    color: #dfe8df;
+    font: 11px Arial, sans-serif;
+  }
 
-.fog-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  margin-left: 6px;
-}
+  &__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-left: 6px;
 
-.fog-dot--visible { background: #72ff72; }
-.fog-dot--memory { background: #4f8f68; }
-.fog-dot--unknown { background: #050d08; border: 1px solid #456; }
+    &--visible {
+      background: tokens.$color-selection;
+    }
+
+    &--memory {
+      background: #4f8f68;
+    }
+
+    &--unknown {
+      background: #050d08;
+      border: 1px solid #456;
+    }
+  }
+}
 </style>
