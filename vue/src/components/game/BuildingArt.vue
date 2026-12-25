@@ -154,24 +154,25 @@ const awningScallops = computed(() => {
 </script>
 
 <style scoped lang="scss">
+@use '@/assets/styles/mixins' as mixins;
+
 .building-art {
-  position: absolute;
-  inset: 0;
+  @include mixins.absolute-fill;
   pointer-events: none;
-}
 
-.building-art svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
+  & > svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
 
-.building-art svg * {
-  pointer-events: visiblePainted;
-}
+    * {
+      pointer-events: visiblePainted;
+    }
 
-.building-art svg ellipse {
-  pointer-events: none;
+    ellipse {
+      pointer-events: none;
+    }
+  }
 }
 </style>

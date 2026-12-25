@@ -1,6 +1,6 @@
 <template>
   <div class="building-health">
-    <span :style="{ width: `${healthPercent}%` }" />
+    <span class="building-health__fill" :style="{ width: `${healthPercent}%` }" />
   </div>
 </template>
 
@@ -20,20 +20,22 @@ const healthPercent = computed(() =>
 </script>
 
 <style scoped lang="scss">
+@use '@/assets/styles/tokens' as tokens;
+@use '@/assets/styles/mixins' as mixins;
+
 .building-health {
   position: absolute;
-  left: 50%;
+  @include mixins.center-x;
   top: 148px;
   width: 80px;
   height: 6px;
-  background: #351f1f;
-  transform: translateX(-50%);
+  background: tokens.$color-health-bg;
   z-index: 6;
 
-  span {
+  &__fill {
     display: block;
     height: 100%;
-    background: #54df63;
+    background: tokens.$color-health;
   }
 }
 </style>

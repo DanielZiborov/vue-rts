@@ -8,7 +8,7 @@
       @contextmenu.prevent
     >
       <header class="market-popup__header">
-        <strong>Рынок · {{ tradeNationName }}</strong>
+        <strong class="market-popup__title">Рынок · {{ tradeNationName }}</strong>
         <button
           type="button"
           class="market-popup__close"
@@ -21,17 +21,17 @@
       </header>
 
       <div class="market-popup__row">
-        <label>
+        <label class="market-popup__field">
           Отдать
-          <select v-model="giveType">
+          <select v-model="giveType" class="market-popup__select">
             <option v-for="type in typeList" :key="type" :value="type">
               {{ resourceTypes[type].name }}
             </option>
           </select>
         </label>
-        <label>
+        <label class="market-popup__field">
           Получить
-          <select v-model="getType">
+          <select v-model="getType" class="market-popup__select">
             <option v-for="type in typeList" :key="type" :value="type">
               {{ resourceTypes[type].name }}
             </option>
@@ -40,11 +40,22 @@
       </div>
 
       <div class="market-popup__row">
-        <label>
+        <label class="market-popup__field">
           Количество
-          <input v-model.number="amount" type="number" min="1" step="1">
+          <input
+            v-model.number="amount"
+            class="market-popup__input"
+            type="number"
+            min="1"
+            step="1"
+          >
         </label>
-        <button type="button" :disabled="!canTrade" @click="trade">
+        <button
+          type="button"
+          class="market-popup__button"
+          :disabled="!canTrade"
+          @click="trade"
+        >
           Обменять
         </button>
       </div>
@@ -146,6 +157,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
 </script>
 
 <style scoped lang="scss">
+@use '@/assets/styles/tokens' as tokens;
+@use '@/assets/styles/mixins' as mixins;
+
 .market-popup {
   position: fixed;
   z-index: 3000;
@@ -157,93 +171,86 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
   border-radius: 10px;
   background: rgba(24, 34, 26, 0.97);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
-  color: #f5f8f5;
-}
+  color: tokens.$color-light;
 
-.market-popup__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
 
-.market-popup__close {
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  color: inherit;
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-}
+  &__title {
+    color: tokens.$color-accent;
+  }
 
-.market-popup__close:hover {
-  border-color: rgba(143, 255, 161, 0.75);
-  background: rgba(143, 255, 161, 0.16);
-}
+  &__close {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    @include mixins.control;
+    color: inherit;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
 
-.market-popup__row {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-}
+    &:hover {
+      border-color: rgba(143, 255, 161, 0.75);
+      background: rgba(143, 255, 161, 0.16);
+    }
+  }
 
-.market-popup label {
-  display: grid;
-  gap: 3px;
-  flex: 1;
-  font-size: 11px;
-}
+  &__row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+  }
 
-.market-popup input,
-.market-popup select {
-  min-width: 0;
-}
+  &__field {
+    display: grid;
+    gap: 3px;
+    flex: 1;
+    font-size: 11px;
+  }
 
-.market-popup input {
-  padding: 4px 6px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #f5f8f5;
-  font: inherit;
-}
+  &__input,
+  &__select {
+    min-width: 0;
+  }
 
-.market-popup__row > button {
-  padding: 5px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #f5f8f5;
-  font: inherit;
-  cursor: pointer;
-}
+  &__input {
+    @include mixins.control;
+    padding: 4px 6px;
+  }
 
-.market-popup__row > button:hover:not(:disabled) {
-  border-color: rgba(143, 255, 161, 0.75);
-  background: rgba(143, 255, 161, 0.16);
-}
+  &__select option {
+    color: #000;
+    background: tokens.$color-white;
+  }
 
-.market-popup__row > button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
+  &__button {
+    @include mixins.control;
+    @include mixins.interactive;
+    padding: 5px 10px;
 
-.market-popup__hint {
-  font-size: 11px;
-  opacity: 0.82;
-}
+    &:disabled {
+      opacity: 0.45;
+    }
+  }
 
-.market-popup__error {
-  color: #ffb4a8;
-  font-size: 11px;
-}
+  &__hint {
+    font-size: 11px;
+    opacity: 0.82;
+  }
 
-.market-popup__message {
-  font-size: 11px;
-  color: #bff5c4;
+  &__error {
+    color: tokens.$color-danger;
+    font-size: 11px;
+  }
+
+  &__message {
+    font-size: 11px;
+    color: tokens.$color-success;
+  }
 }
 </style>

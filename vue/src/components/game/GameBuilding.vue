@@ -1,20 +1,20 @@
 <template>
   <div
-    class="building"
-    :class="[{ selected }, `building--group-${groupId}`]"
+    class="game-building"
+    :class="[{ 'game-building--selected': selected }, `game-building--group-${groupId}`]"
     :style="[buildingStyle, groupStyle]"
     v-bind="entityAttributes"
     @click.stop="$emit('select')"
   >
     <BuildingArt v-if="isEconomyVisual" :kind="kind" />
     <template v-else>
-    <div class="building-wall building-wall--left"></div>
-    <div class="building-wall building-wall--right"></div>
-    <div class="building-door"></div>
-    <div class="building-roof">
-      <div class="roof-left"></div>
-      <div class="roof-right"></div>
-    </div>
+      <div class="game-building__wall game-building__wall--left"></div>
+      <div class="game-building__wall game-building__wall--right"></div>
+      <div class="game-building__door"></div>
+      <div class="game-building__roof">
+        <div class="game-building__roof-left"></div>
+        <div class="game-building__roof-right"></div>
+      </div>
     </template>
     <BuildingHealthBar
       v-if="showsHealth"
@@ -107,88 +107,91 @@ const entityAttributes = computed(() => getEntityAttributes(
 </script>
 
 <style scoped lang="scss">
-.building {
+@use '@/assets/styles/tokens' as tokens;
+
+.game-building {
   position: absolute;
   width: 280px;
   height: 250px;
   transform-origin: 50% 72%;
   pointer-events: none;
   cursor: pointer;
+  color: tokens.$color-light;
   z-index: 4;
-}
 
-.building-wall,
-.building-door,
-.roof-left,
-.roof-right {
-  pointer-events: auto;
-}
+  &__wall,
+  &__door,
+  &__roof-left,
+  &__roof-right {
+    pointer-events: auto;
+  }
 
-.building-wall {
-  position: absolute;
-  top: 61px;
-  width: 104px;
-  height: 103px;
-  border: 2px solid #65452e;
-  z-index: 2;
-}
+  &__wall {
+    position: absolute;
+    top: 61px;
+    width: 104px;
+    height: 103px;
+    border: 2px solid #65452e;
+    z-index: 2;
 
-.building-wall--left {
-  left: 23px;
-  background: linear-gradient(90deg, #c9a071, #b88b59);
-  clip-path: polygon(0 0, 100% 50%, 100% 100%, 0 50%);
-}
+    &--left {
+      left: 23px;
+      background: linear-gradient(90deg, #c9a071, #b88b59);
+      clip-path: polygon(0 0, 100% 50%, 100% 100%, 0 50%);
+    }
 
-.building-wall--right {
-  right: 23px;
-  background: linear-gradient(90deg, #9a7049, #805536);
-  clip-path: polygon(0 50%, 100% 0, 100% 50%, 0 100%);
-}
+    &--right {
+      right: 23px;
+      background: linear-gradient(90deg, #9a7049, #805536);
+      clip-path: polygon(0 50%, 100% 0, 100% 50%, 0 100%);
+    }
+  }
 
-.building-door {
-  position: absolute;
-  left: 50%;
-  top: 96px;
-  width: 30px;
-  height: 56px;
-  background: #493124;
-  border: 3px solid #67452d;
-  transform: translateX(-50%);
-  z-index: 3;
-}
+  &__door {
+    position: absolute;
+    left: 50%;
+    top: 96px;
+    width: 30px;
+    height: 56px;
+    background: #493124;
+    border: 3px solid #67452d;
+    transform: translateX(-50%);
+    z-index: 3;
+  }
 
-.building-roof {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 260px;
-  height: 140px;
-  transform: translateX(-50%);
-  z-index: 5;
-}
+  &__roof {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 260px;
+    height: 140px;
+    transform: translateX(-50%);
+    z-index: 5;
 
-.roof-left {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, #d36b4b, #b94f38);
-  clip-path: polygon(0 44%, 50% 0, 50% 100%, 0 55%);
-}
+    &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 4px;
+      height: 100%;
+      background: rgba(70, 35, 25, 0.45);
+      transform: translateX(-50%);
+    }
+  }
 
-.roof-right {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(225deg, #98412f, #773326);
-  clip-path: polygon(50% 0, 100% 44%, 100% 55%, 50% 100%);
-}
+  &__roof-left {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #d36b4b, #b94f38);
+    clip-path: polygon(0 44%, 50% 0, 50% 100%, 0 55%);
+  }
 
-.building-roof::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 4px;
-  height: 100%;
-  background: rgba(70, 35, 25, 0.45);
-  transform: translateX(-50%);
+  &__roof-right {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(225deg, #98412f, #773326);
+    clip-path: polygon(50% 0, 100% 44%, 100% 55%, 50% 100%);
+  }
 }
 </style>
