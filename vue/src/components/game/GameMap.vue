@@ -1,15 +1,14 @@
-
 <template>
-  <div class="iso-map">
+  <div class="game-map">
     <div
-        v-for="tile in tiles"
-        :key="tile.id"
-        class="iso-tile"
-        :class="[
-        `iso-tile--${tile.type}`,
-        { 'iso-tile--alt': (tile.col + tile.row) % 2 !== 0 },
+      v-for="tile in tiles"
+      :key="tile.id"
+      class="game-map__tile"
+      :class="[
+        `game-map__tile--${tile.type}`,
+        { 'game-map__tile--alt': (tile.col + tile.row) % 2 !== 0 },
       ]"
-        :style="{
+      :style="{
         left: `${worldToScreenX(tile.x, tile.y)}px`,
         top: `${worldToScreenY(tile.x, tile.y)}px`,
       }"
@@ -38,35 +37,35 @@
     />
 
     <GameUnit
-        v-for="unit in units"
-        :key="unit.id"
-        :unit-id="unit.id"
-        :group-id="unit.groupId"
-        :health="unit.health"
-        :max-health="unit.maxHealth"
-        :attack-range="unit.attackRange ?? 65"
-        :attack-type="unit.attackType"
-        :role="unit.role"
-        :worker="unit.worker ?? false"
-        :attack-animation-id="unit.attackAnimationId ?? 0"
-        :hit-animation-id="unit.hitAnimationId ?? 0"
-        :selected="selectedUnitIds.includes(unit.id)"
-        :x="worldToScreenX(unit.x, unit.y)"
-        :y="worldToScreenY(unit.x, unit.y)"
-        :direction="unit.direction ?? 2"
-        :style="{ zIndex: Math.round(worldToScreenY(unit.x, unit.y) + 12) }"
-        @select="$emit('selectUnit', unit.id, $event)"
+      v-for="unit in units"
+      :key="unit.id"
+      :unit-id="unit.id"
+      :group-id="unit.groupId"
+      :health="unit.health"
+      :max-health="unit.maxHealth"
+      :attack-range="unit.attackRange ?? 65"
+      :attack-type="unit.attackType"
+      :role="unit.role"
+      :worker="unit.worker ?? false"
+      :attack-animation-id="unit.attackAnimationId ?? 0"
+      :hit-animation-id="unit.hitAnimationId ?? 0"
+      :selected="selectedUnitIds.includes(unit.id)"
+      :x="worldToScreenX(unit.x, unit.y)"
+      :y="worldToScreenY(unit.x, unit.y)"
+      :direction="unit.direction ?? 2"
+      :style="{ zIndex: Math.round(worldToScreenY(unit.x, unit.y) + 12) }"
+      @select="$emit('selectUnit', unit.id, $event)"
     />
 
     <div
-        v-if="targetPosition"
-        class="target"
-        :style="{
+      v-if="targetPosition"
+      class="game-map__target"
+      :style="{
         left: `${worldToScreenX(targetPosition.x, targetPosition.y)}px`,
         top: `${worldToScreenY(targetPosition.x, targetPosition.y)}px`,
       }"
     >
-      <div class="target-cross" />
+      <div class="game-map__target-cross" />
     </div>
   </div>
 </template>
@@ -143,71 +142,71 @@ defineEmits<{
 
 <style scoped lang="scss">
 @use '@/assets/styles/tokens' as tokens;
+@use '@/assets/styles/mixins' as mixins;
 
-.iso-map {
-  position: absolute;
-  inset: 0;
+.game-map {
+  @include mixins.absolute-fill;
   pointer-events: none;
-}
 
-.iso-tile {
-  position: absolute;
-  width: 50px;
-  height: 25px;
-  transform: translate(-50%, -50%);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-  outline: 1px solid rgba(25, 50, 20, 0.2);
-
-  &--land {
-    background: tokens.$color-grass;
-  }
-
-  &--land.iso-tile--alt {
-    background: tokens.$color-grass-alt;
-  }
-
-  &--water {
-    background: #327ba0;
-  }
-
-  &--water.iso-tile--alt {
-    background: #3989ad;
-  }
-}
-
-.target {
-  position: absolute;
-  width: 20px;
-  height: 20px;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  z-index: 1000;
-}
-
-.target-cross {
-  position: absolute;
-  inset: 0;
-  border: 2px solid tokens.$color-white;
-  border-radius: 50%;
-
-  &::before,
-  &::after {
-    content: '';
+  &__tile {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    background: tokens.$color-white;
+    width: 50px;
+    height: 25px;
     transform: translate(-50%, -50%);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    outline: 1px solid rgba(25, 50, 20, 0.2);
+
+    &--land {
+      background: tokens.$color-grass;
+
+      &.game-map__tile--alt {
+        background: tokens.$color-grass-alt;
+      }
+    }
+
+    &--water {
+      background: #327ba0;
+
+      &.game-map__tile--alt {
+        background: #3989ad;
+      }
+    }
   }
 
-  &::before {
-    width: 2px;
-    height: 28px;
+  &__target {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 1000;
   }
 
-  &::after {
-    width: 28px;
-    height: 2px;
+  &__target-cross {
+    position: absolute;
+    inset: 0;
+    border: 2px solid tokens.$color-white;
+    border-radius: 50%;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      background: tokens.$color-white;
+      transform: translate(-50%, -50%);
+    }
+
+    &::before {
+      width: 2px;
+      height: 28px;
+    }
+
+    &::after {
+      width: 28px;
+      height: 2px;
+    }
   }
 }
 </style>

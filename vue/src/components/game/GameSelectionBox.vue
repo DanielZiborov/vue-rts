@@ -30,11 +30,19 @@ const boxStyle = computed(() => {
 </script>
 
 <style scoped lang="scss">
+@use '@/assets/styles/tokens' as tokens;
+
 .selection-box {
   position: absolute;
-  border: 1px solid #8fffa1;
+  border: 1px solid tokens.$color-selection-soft;
   background: rgba(100, 255, 130, 0.16);
   z-index: 2000;
   pointer-events: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
 }
 </style>

@@ -1,28 +1,31 @@
 <template>
-  <div class="controls-section">
-    <strong>Строительство</strong>
-    <div class="build-list">
-      <div v-for="option in buildOptions" :key="option.type" class="build-option">
+  <div class="controls-section controls-build">
+    <strong class="controls-build__title">Строительство</strong>
+    <div class="controls-build__list">
+      <div v-for="option in buildOptions" :key="option.type" class="controls-build__option">
         <button
           type="button"
-          :class="{ active: buildMode === option.type }"
+          class="controls-build__button"
+          :class="{ 'controls-build__button--active': buildMode === option.type }"
           :disabled="!option.affordable"
           :title="option.affordable ? '' : 'Не хватает: ' + option.missing"
           @click="setBuildMode(option.type)"
         >
-          <span>{{ option.label }}</span>
-          <span class="build-cost">
-            <span v-for="item in option.cost" :key="item.key" class="cost-item">
+          <span class="controls-build__label">{{ option.label }}</span>
+          <span class="controls-build__cost">
+            <span v-for="item in option.cost" :key="item.key" class="controls-build__cost-item">
               {{ item.icon }}{{ item.amount }}
             </span>
           </span>
         </button>
-        <small v-if="!option.affordable" class="build-missing">
+        <small v-if="!option.affordable" class="controls-build__missing">
           Не хватает: {{ option.missing }}
         </small>
       </div>
     </div>
-    <small v-if="buildMode">Кликни по суше, чтобы поставить здание</small>
+    <small v-if="buildMode" class="controls-build__hint">
+      Кликни по суше, чтобы поставить здание
+    </small>
   </div>
 </template>
 
@@ -67,36 +70,53 @@ const setBuildMode = (type: string) => {
 </script>
 
 <style scoped lang="scss">
-.build-list {
+@use '@/assets/styles/tokens' as tokens;
+
+.controls-build {
   display: grid;
-  gap: 6px;
-}
+  gap: 5px;
 
-.build-option {
-  display: grid;
-  gap: 3px;
-}
+  &__list {
+    display: grid;
+    gap: 6px;
+  }
 
-.build-option button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
+  &__option {
+    display: grid;
+    gap: 3px;
+  }
 
-.build-cost {
-  display: inline-flex;
-  gap: 6px;
-  font-size: 12px;
-  opacity: 0.85;
-}
+  &__button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
 
-.cost-item {
-  white-space: nowrap;
-}
+    &--active {
+      border-color: tokens.$color-selection;
+      background: rgba(114, 255, 114, 0.16);
+    }
+  }
 
-.build-missing {
-  color: #ffb4a8;
-  font-size: 11px;
+  &__cost {
+    display: inline-flex;
+    gap: 6px;
+    font-size: 12px;
+    opacity: 0.85;
+  }
+
+  &__cost-item {
+    white-space: nowrap;
+  }
+
+  &__missing {
+    color: tokens.$color-danger;
+    font-size: 11px;
+  }
+
+  &__hint {
+    color: tokens.$color-muted;
+    font-size: 11px;
+  }
 }
 </style>

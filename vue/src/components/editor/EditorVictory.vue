@@ -1,7 +1,7 @@
 <template>
   <section class="editor-victory">
-    <strong>Режим победы</strong>
-    <select v-model="state.victory.mode">
+    <strong class="editor-victory__title">Режим победы</strong>
+    <select v-model="state.victory.mode" class="editor-victory__select">
       <option
         v-for="mode in modes"
         :key="mode.value"
@@ -9,9 +9,15 @@
       >{{ mode.name }}</option>
     </select>
 
-    <label v-if="isEconomy">
+    <label v-if="isEconomy" class="editor-victory__label">
       Цель по золоту
-      <input v-model.number="state.victory.goldTarget" type="number" min="10" step="10">
+      <input
+        v-model.number="state.victory.goldTarget"
+        class="editor-victory__input"
+        type="number"
+        min="10"
+        step="10"
+      >
     </label>
   </section>
 </template>
@@ -29,44 +35,41 @@ const isEconomy = computed(() => state.victory.mode === 'economy_gold')
 </script>
 
 <style scoped lang="scss">
+@use '@/assets/styles/tokens' as tokens;
+@use '@/assets/styles/mixins' as mixins;
+
 .editor-victory {
+  @include mixins.panel(rgba(24, 35, 29, 0.85), 10px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   padding: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 10px;
-  background: rgba(24, 35, 29, 0.85);
-}
 
-.editor-victory strong {
-  color: #b7ffc1;
-}
+  &__title {
+    color: tokens.$color-accent;
+  }
 
-.editor-victory label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-}
+  &__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+  }
 
-.editor-victory select,
-.editor-victory input {
-  padding: 5px 7px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #f5f8f5;
-  font: inherit;
-}
+  &__select,
+  &__input {
+    @include mixins.control;
+    padding: 5px 7px;
+  }
 
-.editor-victory select option {
-  color: #000;
-  background: #fff;
-}
+  &__select option {
+    color: #000;
+    background: tokens.$color-white;
+  }
 
-.editor-victory input {
-  width: 90px;
+  &__input {
+    width: 90px;
+  }
 }
 </style>

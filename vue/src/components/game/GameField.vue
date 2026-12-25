@@ -8,7 +8,7 @@
     @mouseleave="selection.handleMouseLeave"
     @contextmenu.prevent="commands.handleRightClick"
   >
-    <div class="world" :style="worldStyle">
+    <div class="game-field__world" :style="worldStyle">
       <GameMap
         :tiles="tiles"
         :buildings="visibleBuildings"
@@ -253,6 +253,7 @@ onBeforeUnmount(() => {
 
 <style scoped lang="scss">
 @use '@/assets/styles/tokens' as tokens;
+@use '@/assets/styles/mixins' as mixins;
 
 .game-field {
   position: relative;
@@ -261,12 +262,10 @@ onBeforeUnmount(() => {
   overflow: hidden;
   background: tokens.$color-ground;
   user-select: none;
-}
 
-.world {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+  &__world {
+    @include mixins.absolute-fill;
+    pointer-events: none;
+  }
 }
 </style>
-

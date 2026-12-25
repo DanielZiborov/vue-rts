@@ -1,10 +1,16 @@
 <template>
-  <div v-if="selectedBuilding" class="controls-section">
-    <strong>Выбрано</strong>
-    <span>{{ selectedBuilding.name }}{{ statusText }}</span>
-    <div v-if="storageLines.length" class="storage-contents">
-      <span v-for="item in storageLines" :key="item.key" class="storage-line">
-        <span class="storage-icon">{{ item.icon }}</span>
+  <div v-if="selectedBuilding" class="controls-section controls-selected-building">
+    <strong class="controls-selected-building__title">Выбрано</strong>
+    <span class="controls-selected-building__summary">
+      {{ selectedBuilding.name }}{{ statusText }}
+    </span>
+    <div v-if="storageLines.length" class="controls-selected-building__storage">
+      <span
+        v-for="item in storageLines"
+        :key="item.key"
+        class="controls-selected-building__storage-line"
+      >
+        <span class="controls-selected-building__storage-icon">{{ item.icon }}</span>
         {{ item.name }}: {{ item.stored }}/{{ item.capacity }}
       </span>
     </div>
@@ -62,41 +68,27 @@ const statusText = computed(() => {
 </script>
 
 <style scoped lang="scss">
-.controls-section > button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
+@use '@/assets/styles/tokens' as tokens;
 
-.spawn-cost {
-  display: inline-flex;
-  gap: 6px;
-  font-size: 12px;
-  opacity: 0.85;
-}
+.controls-selected-building {
+  &__storage {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 10px;
+    margin: 4px 0;
+    font-size: 12px;
+  }
 
-.spawn-missing {
-  color: #ffb4a8;
-  font-size: 11px;
-}
+  &__storage-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
 
-.storage-contents {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px 10px;
-  margin: 4px 0;
-  font-size: 12px;
-}
-
-.storage-line {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-}
-
-.storage-icon {
-  font-size: 13px;
+  &__storage-icon {
+    font-size: 13px;
+    color: tokens.$color-accent;
+  }
 }
 </style>

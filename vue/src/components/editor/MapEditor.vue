@@ -1,23 +1,31 @@
 <template>
   <div class="map-editor">
-    <header class="map-editor-header">
-      <h1>Редактор карты</h1>
-      <span class="map-editor-size">Карта: {{ size }}×{{ size }}</span>
+    <header class="map-editor__header">
+      <h1 class="map-editor__title">Редактор карты</h1>
+      <span class="map-editor__size">Карта: {{ size }}×{{ size }}</span>
     </header>
 
-    <div class="map-editor-layout">
-      <div class="map-editor-stage">
+    <div class="map-editor__layout">
+      <div class="map-editor__stage">
         <EditorGrid />
       </div>
 
-      <aside class="map-editor-sidebar">
-        <section class="editor-size-setup">
-          <label>
+      <aside class="map-editor__sidebar">
+        <section class="map-editor__size-setup">
+          <label class="map-editor__size-label">
             Количество секций на сторону:
-            <input v-model.number="sizeInput" type="number" min="2" max="12">
+            <input
+              v-model.number="sizeInput"
+              class="map-editor__size-input"
+              type="number"
+              min="2"
+              max="12"
+            >
           </label>
-          <button type="button" @click="applySize">Создать карту N×N</button>
-          <button type="button" @click="clearAll">Очистить</button>
+          <button type="button" class="map-editor__button" @click="applySize">
+            Создать карту N×N
+          </button>
+          <button type="button" class="map-editor__button" @click="clearAll">Очистить</button>
         </section>
 
         <EditorPalette />
@@ -48,6 +56,9 @@ const clearAll = () => editor.clearAll()
 </script>
 
 <style scoped lang="scss">
+@use '@/assets/styles/tokens' as tokens;
+@use '@/assets/styles/mixins' as mixins;
+
 .map-editor {
   display: flex;
   flex-direction: column;
@@ -58,85 +69,71 @@ const clearAll = () => editor.clearAll()
   padding: 20px;
   color: #eef5ee;
   overflow: hidden;
-}
 
-.map-editor-header {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding-right: 140px;
-}
+  &__header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding-right: 140px;
+  }
 
-.map-editor-header h1 {
-  margin: 0;
-  font-size: 22px;
-}
+  &__title {
+    margin: 0;
+    font-size: 22px;
+  }
 
-.map-editor-size {
-  font-size: 13px;
-  color: #b7ffc1;
-}
+  &__size {
+    font-size: 13px;
+    color: tokens.$color-accent;
+  }
 
-.map-editor-layout {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: minmax(0, 1fr);
-  gap: 14px;
-  min-height: 0;
-  overflow: hidden;
-}
+  &__layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 14px;
+    min-height: 0;
+    overflow: hidden;
+  }
 
-.map-editor-stage {
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  overflow: hidden;
-}
+  &__stage {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
+  }
 
-.map-editor-sidebar {
-  display: grid;
-  gap: 10px;
-  align-content: start;
-  min-width: 0;
-  min-height: 0;
-  overflow-y: auto;
-}
+  &__sidebar {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
 
-.editor-size-setup {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 10px;
-  background: rgba(24, 35, 29, 0.85);
-}
+  &__size-setup {
+    @include mixins.panel(rgba(24, 35, 29, 0.85), 10px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+  }
 
-.editor-size-setup input {
-  width: 70px;
-  margin-left: 6px;
-  padding: 4px 6px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #f5f8f5;
-}
+  &__size-input {
+    @include mixins.control;
+    width: 70px;
+    margin-left: 6px;
+    padding: 4px 6px;
+  }
 
-.map-editor button {
-  padding: 6px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #f5f8f5;
-  font: inherit;
-  cursor: pointer;
-}
-
-.map-editor button:hover {
-  border-color: rgba(143, 255, 161, 0.75);
-  background: rgba(143, 255, 161, 0.14);
+  &__button {
+    @include mixins.control;
+    @include mixins.interactive;
+    padding: 6px 10px;
+  }
 }
 </style>

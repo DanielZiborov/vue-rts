@@ -1,18 +1,18 @@
 <template>
-  <div class="editor-grid-wrap">
-    <div class="editor-grid" :style="gridStyle">
+  <div class="editor-grid">
+    <div class="editor-grid__canvas" :style="gridStyle">
       <button
         v-for="cell in cells"
         :key="cell.key"
         type="button"
-        class="editor-cell"
+        class="editor-grid__cell"
         :class="cellClass(cell)"
         :title="cellTitle(cell)"
         @click="handleCell(cell)"
         @contextmenu.prevent="removeCell(cell)"
       >
-        <span v-if="cell.entity" class="editor-cell-icon">{{ cell.entity.icon }}</span>
-        <span class="editor-cell-coord">{{ cell.col }},{{ cell.row }}</span>
+        <span v-if="cell.entity" class="editor-grid__icon">{{ cell.entity.icon }}</span>
+        <span class="editor-grid__coord">{{ cell.col }},{{ cell.row }}</span>
       </button>
     </div>
   </div>
@@ -29,9 +29,9 @@ const gridStyle = computed(() => ({
 }))
 
 const cellClass = (cell) => [
-  `editor-cell--${cell.terrain}`,
-  cell.entity && `editor-cell--${cell.entity.kind}`,
-  cell.entity && `editor-cell--group-${cell.entity.groupId}`
+  `editor-grid__cell--${cell.terrain}`,
+  cell.entity && `editor-grid__cell--${cell.entity.kind}`,
+  cell.entity && `editor-grid__cell--group-${cell.entity.groupId}`
 ]
 
 const cellTitle = (cell) =>
@@ -42,7 +42,9 @@ const removeCell = (cell) => removeAt(cell.col, cell.row)
 </script>
 
 <style scoped lang="scss">
-.editor-grid-wrap {
+@use '@/assets/styles/tokens' as tokens;
+
+.editor-grid {
   flex: 1;
   min-width: 0;
   min-height: 0;
@@ -54,80 +56,80 @@ const removeCell = (cell) => removeAt(cell.col, cell.row)
   border-radius: 10px;
   background: rgba(0, 0, 0, 0.28);
   container-type: size;
-}
 
-.editor-grid {
-  display: grid;
-  gap: 3px;
-  width: min(100cqw, 100cqh);
-  aspect-ratio: 1;
-}
+  &__canvas {
+    display: grid;
+    gap: 3px;
+    width: min(100cqw, 100cqh);
+    aspect-ratio: 1;
+  }
 
-.editor-cell {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  min-width: 0;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 4px;
-  cursor: pointer;
-  font: inherit;
-  color: #f5f8f5;
-  transition: transform 80ms ease, border-color 80ms ease;
-}
+  &__cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    min-width: 0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 4px;
+    cursor: pointer;
+    font: inherit;
+    color: tokens.$color-light;
+    transition: transform 80ms ease, border-color 80ms ease;
 
-.editor-cell:hover {
-  transform: scale(1.04);
-  border-color: rgba(143, 255, 161, 0.8);
-}
+    &:hover {
+      transform: scale(1.04);
+      border-color: rgba(143, 255, 161, 0.8);
+    }
 
-.editor-cell--land {
-  background: #638b50;
-}
+    &--land {
+      background: tokens.$color-grass;
+    }
 
-.editor-cell--water {
-  background: #327ba0;
-}
+    &--water {
+      background: #327ba0;
+    }
 
-.editor-cell--unit {
-  background: #2f4a35;
-}
+    &--unit {
+      background: #2f4a35;
+    }
 
-.editor-cell--building {
-  background: #4b3a2a;
-}
+    &--building {
+      background: #4b3a2a;
+    }
 
-.editor-cell--resource {
-  background: #3d4a2a;
-}
+    &--resource {
+      background: #3d4a2a;
+    }
 
-.editor-cell--group-1 {
-  box-shadow: inset 0 0 0 2px #4f7cff;
-}
+    &--group-1 {
+      box-shadow: inset 0 0 0 2px tokens.$color-group-1;
+    }
 
-.editor-cell--group-2 {
-  box-shadow: inset 0 0 0 2px #ff5b54;
-}
+    &--group-2 {
+      box-shadow: inset 0 0 0 2px tokens.$color-group-2;
+    }
 
-.editor-cell--group-3 {
-  box-shadow: inset 0 0 0 2px #f2c94c;
-}
+    &--group-3 {
+      box-shadow: inset 0 0 0 2px tokens.$color-group-3;
+    }
 
-.editor-cell--group-0 {
-  box-shadow: inset 0 0 0 2px #e0b64a;
-}
+    &--group-0 {
+      box-shadow: inset 0 0 0 2px #e0b64a;
+    }
+  }
 
-.editor-cell-icon {
-  font-size: clamp(14px, 2.4vw, 24px);
-  line-height: 1;
-}
+  &__icon {
+    font-size: clamp(14px, 2.4vw, 24px);
+    line-height: 1;
+  }
 
-.editor-cell-coord {
-  position: absolute;
-  right: 2px;
-  bottom: 1px;
-  font-size: 8px;
-  opacity: 0.55;
+  &__coord {
+    position: absolute;
+    right: 2px;
+    bottom: 1px;
+    font-size: 8px;
+    opacity: 0.55;
+  }
 }
 </style>
