@@ -1,14 +1,14 @@
 <template>
   <section class="editor-actions">
-    <label class="field">
-      <span class="field-label">Название сценария</span>
-      <input v-model="state.name" type="text" maxlength="40">
+    <label class="editor-actions__field">
+      <span class="editor-actions__label">Название сценария</span>
+      <input v-model="state.name" class="editor-actions__control" type="text" maxlength="40">
     </label>
-    <button type="button" @click="save">Сохранить</button>
+    <button type="button" class="editor-actions__button" @click="save">Сохранить</button>
 
-    <label class="field">
-      <span class="field-label">Загрузить</span>
-      <select v-model="selectedName">
+    <label class="editor-actions__field">
+      <span class="editor-actions__label">Загрузить</span>
+      <select v-model="selectedName" class="editor-actions__control">
         <option value="">Выберите...</option>
         <option
           v-for="scenario in saved"
@@ -17,14 +17,22 @@
         >{{ scenario.name }}</option>
       </select>
     </label>
-    <button type="button" :disabled="!selectedScenario" @click="load">Загрузить</button>
-    <button type="button" :disabled="!selectedScenario" @click="remove">Удалить</button>
+    <button type="button" class="editor-actions__button" :disabled="!selectedScenario" @click="load">
+      Загрузить
+    </button>
+    <button type="button" class="editor-actions__button" :disabled="!selectedScenario" @click="remove">
+      Удалить
+    </button>
 
-    <button type="button" class="launch" @click="launch">
+    <button
+      type="button"
+      class="editor-actions__button editor-actions__button--launch"
+      @click="launch"
+    >
       Сохранить и запустить в игре
     </button>
 
-    <small v-if="message">{{ message }}</small>
+    <small v-if="message" class="editor-actions__message">{{ message }}</small>
   </section>
 </template>
 
@@ -99,44 +107,53 @@ onMounted(refresh)
 </script>
 
 <style scoped lang="scss">
+@use '@/assets/styles/tokens' as tokens;
+@use '@/assets/styles/mixins' as mixins;
+
 .editor-actions {
+  @include mixins.panel(rgba(24, 35, 29, 0.85), 10px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 20px 10px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 10px;
-  background: rgba(24, 35, 29, 0.85);
-}
 
-.editor-actions .field {
-  position: relative;
-  display: inline-flex;
-  font-size: 11px;
-  color: #b7ffc1;
-}
+  &__field {
+    position: relative;
+    display: inline-flex;
+    font-size: 11px;
+    color: tokens.$color-accent;
+  }
 
-.editor-actions .field-label {
-  position: absolute;
-  left: 0;
-  bottom: 100%;
-  margin-bottom: 3px;
-  white-space: nowrap;
-}
+  &__label {
+    position: absolute;
+    left: 0;
+    bottom: 100%;
+    margin-bottom: 3px;
+    white-space: nowrap;
+  }
 
-.editor-actions input,
-.editor-actions select {
-  padding: 5px 7px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #f5f8f5;
-  font: inherit;
-}
+  &__control {
+    @include mixins.control;
+    padding: 5px 7px;
 
-.editor-actions select option {
-  color: #000;
-  background: #fff;
+    option {
+      color: #000;
+      background: tokens.$color-white;
+    }
+  }
+
+  &__button {
+    @include mixins.control;
+    @include mixins.interactive;
+
+    &--launch {
+      border-color: rgba(114, 255, 114, 0.45);
+    }
+  }
+
+  &__message {
+    color: tokens.$color-muted;
+  }
 }
 </style>
