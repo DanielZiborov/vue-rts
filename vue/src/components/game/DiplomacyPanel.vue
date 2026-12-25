@@ -1,11 +1,11 @@
 <template>
   <section class="diplomacy-window" role="dialog" aria-label="Политика">
-    <header class="diplomacy-header">
-      <div class="diplomacy-title">
-        <strong>Политика</strong>
-        <label class="player-nation-select">
+    <header class="diplomacy-window__header">
+      <div class="diplomacy-window__title">
+        <strong class="diplomacy-window__title-text">Политика</strong>
+        <label class="diplomacy-window__player-select">
           <span>Нация:</span>
-          <select :value="playerGroup" @change="changePlayerNation">
+          <select class="diplomacy-window__select" :value="playerGroup" @change="changePlayerNation">
             <option
               v-for="nation in allNations"
               :key="nation.id"
@@ -18,7 +18,7 @@
       </div>
       <button
         type="button"
-        class="diplomacy-close"
+        class="diplomacy-window__close"
         aria-label="Закрыть"
         @click="$emit('close')"
       >
@@ -26,15 +26,21 @@
       </button>
     </header>
 
-    <div class="player-strength">
+    <div class="diplomacy-window__player-strength">
       <span>Сила игрока:</span>
-      <strong>{{ formatStrength(playerStrength) }}</strong>
+      <strong class="diplomacy-window__player-strength-value">
+        {{ formatStrength(playerStrength) }}
+      </strong>
     </div>
 
-    <div class="nations-picker">
-      <label class="nations-select-label">
+    <div class="diplomacy-window__picker">
+      <label class="diplomacy-window__select-label">
         <span>Выбор нации:</span>
-        <select :value="selectedNationId" @change="changeSelectedNation">
+        <select
+          class="diplomacy-window__select diplomacy-window__select--nation"
+          :value="selectedNationId"
+          @change="changeSelectedNation"
+        >
           <option
             v-for="nation in nations"
             :key="nation.id"
@@ -45,24 +51,28 @@
         </select>
       </label>
 
-      <div v-if="selectedNation" class="selected-nation">
-        <div class="selected-nation-info">
-          <span class="nation-name" :style="{ color: selectedNation.color }">
+      <div v-if="selectedNation" class="diplomacy-window__selected-nation">
+        <div class="diplomacy-window__selected-info">
+          <span
+            class="diplomacy-window__nation-name"
+            :style="{ color: selectedNation.color }"
+          >
             {{ selectedNation.name }}
           </span>
           <span
-            class="nation-status"
-            :class="`nation-status--${relationOf(selectedNation.id)}`"
+            class="diplomacy-window__nation-status"
+            :class="`diplomacy-window__nation-status--${relationOf(selectedNation.id)}`"
           >
             {{ relationLabel(selectedNation.id) }}
           </span>
-          <span class="nation-strength">
+          <span class="diplomacy-window__nation-strength">
             Сила: {{ formatStrength(strengthOf(selectedNation.id)) }}
           </span>
         </div>
-        <span class="nation-actions">
+        <span class="diplomacy-window__actions">
           <button
             type="button"
+            class="diplomacy-window__action"
             :disabled="relationOf(selectedNation.id) === 'ally' || hasPending(selectedNation.id)"
             @click="askAlliance(selectedNation.id)"
           >
@@ -70,6 +80,7 @@
           </button>
           <button
             type="button"
+            class="diplomacy-window__action"
             :disabled="relationOf(selectedNation.id) === 'war'"
             @click="declareRivalry(selectedNation.id)"
           >
@@ -79,13 +90,13 @@
       </div>
     </div>
 
-    <small v-if="pendingForPlayer.length">
+    <small v-if="pendingForPlayer.length" class="diplomacy-window__pending">
       Ожидают ответа: {{ pendingForPlayer.length }}
     </small>
 
-    <div class="diplomacy-log">
-      <strong>Лог</strong>
-      <div v-if="recentMessages.length" class="diplomacy-log-entries">
+    <div class="diplomacy-window__log">
+      <strong class="diplomacy-window__log-title">Лог</strong>
+      <div v-if="recentMessages.length" class="diplomacy-window__log-entries">
         <small v-for="(message, index) in recentMessages" :key="index">
           {{ message }}
         </small>
@@ -185,6 +196,9 @@ const declareRivalry = (nationId) => {
 </script>
 
 <style scoped lang="scss">
+@use '@/assets/styles/tokens' as tokens;
+@use '@/assets/styles/mixins' as mixins;
+
 .diplomacy-window {
   display: grid;
   gap: 10px;
@@ -196,218 +210,204 @@ const declareRivalry = (nationId) => {
   border-radius: 12px;
   background: linear-gradient(145deg, rgba(24, 35, 29, 0.97), rgba(8, 15, 11, 0.95));
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
-  color: #f5f8f5;
+  color: tokens.$color-light;
   font: 13px/1.45 Arial, sans-serif;
   backdrop-filter: blur(8px);
-}
 
-.diplomacy-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
+  small {
+    color: tokens.$color-muted;
+    font-size: 11px;
+  }
 
-.diplomacy-title {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
 
-.diplomacy-title strong {
-  color: #b7ffc1;
-  font-size: 15px;
-  letter-spacing: 0.02em;
-}
+  &__title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
 
-.player-nation-select {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #d3d9d2;
-  font-size: 12px;
-}
+  &__title-text {
+    color: tokens.$color-accent;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+  }
 
-.player-nation-select select {
-  min-height: 28px;
-  padding: 4px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #f5f8f5;
-  font: 12px/1.2 Arial, sans-serif;
-  cursor: pointer;
-}
+  &__player-select {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: tokens.$color-muted;
+    font-size: 12px;
+  }
 
-.player-nation-select option {
-  color: #172019;
-}
+  &__select {
+    @include mixins.control;
+    min-height: 28px;
+    padding: 4px 8px;
+    color: tokens.$color-light;
+    font: 12px/1.2 Arial, sans-serif;
+    cursor: pointer;
 
-.diplomacy-close {
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #f5f8f5;
-  font: 18px/1 Arial, sans-serif;
-  cursor: pointer;
-}
+    option {
+      color: #172019;
+    }
 
-.diplomacy-close:hover {
-  border-color: rgba(143, 255, 161, 0.75);
-  background: rgba(143, 255, 161, 0.14);
-}
+    &--nation {
+      min-width: 180px;
+    }
+  }
 
-.player-strength {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
-}
+  &__close {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    @include mixins.control;
+    font: 18px/1 Arial, sans-serif;
+    cursor: pointer;
 
-.player-strength strong {
-  color: #b7ffc1;
-}
+    &:hover {
+      border-color: rgba(143, 255, 161, 0.75);
+      background: rgba(143, 255, 161, 0.14);
+    }
+  }
 
-.nations-picker {
-  display: grid;
-  gap: 8px;
-}
+  &__player-strength {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.07);
+  }
 
-.nations-select-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
-  color: #d3d9d2;
-  font-size: 12px;
-}
+  &__player-strength-value {
+    color: tokens.$color-accent;
+  }
 
-.nations-select-label select {
-  min-height: 28px;
-  min-width: 180px;
-  padding: 4px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #f5f8f5;
-  font: 12px/1.2 Arial, sans-serif;
-  cursor: pointer;
-}
+  &__picker {
+    display: grid;
+    gap: 8px;
+  }
 
-.nations-select-label option {
-  color: #172019;
-}
+  &__select-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.07);
+    color: tokens.$color-muted;
+    font-size: 12px;
+  }
 
-.selected-nation {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.16);
-}
+  &__selected-nation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.16);
+  }
 
-.selected-nation-info {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-size: 12px;
-}
+  &__selected-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+  }
 
-.nation-name {
-  font-weight: 600;
-}
+  &__nation-name {
+    font-weight: 600;
+  }
 
-.nation-strength {
-  font-weight: 600;
-  white-space: nowrap;
-}
+  &__nation-strength {
+    font-weight: 600;
+    white-space: nowrap;
+  }
 
-.nation-status {
-  display: inline-block;
-  padding: 1px 6px;
-  border-radius: 4px;
-  font-size: 10px;
-  background: rgba(255, 255, 255, 0.1);
-  white-space: nowrap;
-}
+  &__nation-status {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    white-space: nowrap;
 
-.nation-status--war { color: #ff9a94; }
-.nation-status--ally { color: #9dffa8; }
-.nation-status--neutral { color: #ffe08a; }
+    &--war {
+      color: #ff9a94;
+    }
 
-.nation-actions {
-  display: flex;
-  gap: 4px;
-  justify-content: flex-end;
-}
+    &--ally {
+      color: #9dffa8;
+    }
 
-.nation-actions button {
-  padding: 4px 7px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #f5f8f5;
-  font: 11px/1.2 Arial, sans-serif;
-  cursor: pointer;
-  white-space: nowrap;
-}
+    &--neutral {
+      color: #ffe08a;
+    }
+  }
 
-.nation-actions button:hover:not(:disabled) {
-  border-color: rgba(143, 255, 161, 0.75);
-  background: rgba(143, 255, 161, 0.14);
-}
+  &__actions {
+    display: flex;
+    gap: 4px;
+    justify-content: flex-end;
+  }
 
-.nation-actions button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
+  &__action {
+    padding: 4px 7px;
+    @include mixins.control;
+    font: 11px/1.2 Arial, sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
 
-.diplomacy-log {
-  display: grid;
-  gap: 4px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
-}
+    &:hover:not(:disabled) {
+      border-color: rgba(143, 255, 161, 0.75);
+      background: rgba(143, 255, 161, 0.14);
+    }
 
-.diplomacy-log > strong {
-  color: #b7ffc1;
-  font-size: 12px;
-}
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
 
-.diplomacy-log-entries {
-  display: grid;
-  gap: 3px;
-  max-height: 160px;
-  overflow-y: auto;
-  padding-right: 4px;
-  overflow-wrap: anywhere;
-}
+  &__log {
+    display: grid;
+    gap: 4px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
 
-.diplomacy-log-entries small {
-  display: block;
-  line-height: 1.35;
-}
+  &__log-title {
+    color: tokens.$color-accent;
+    font-size: 12px;
+  }
 
-small {
-  color: #d3d9d2;
-  font-size: 11px;
-}
+  &__log-entries {
+    display: grid;
+    gap: 3px;
+    max-height: 160px;
+    overflow-y: auto;
+    padding-right: 4px;
+    overflow-wrap: anywhere;
 
-@media (max-width: 700px) {
-  .diplomacy-window {
+    small {
+      display: block;
+      line-height: 1.35;
+    }
+  }
+
+  @media (max-width: 700px) {
     width: calc(100vw - 16px);
     max-height: calc(100vh - 120px);
     padding: 10px;
